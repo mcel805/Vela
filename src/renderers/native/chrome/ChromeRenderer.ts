@@ -95,8 +95,8 @@ export class ChromeRenderer {
      */
     paneDrawingsRange(ownModels: IndicatorModel[], scene: SceneGraph, isPricePane: boolean, vr: { from: number; to: number }): { min: number; max: number } | null {
         let dr: { min: number; max: number } | null = null;
-        for (const m of ownModels) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, false), vr, scene.offsetOf(m.id)));
-        if (isPricePane) for (const m of scene.indicators.values()) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, true), vr, scene.offsetOf(m.id)));
+        for (const m of ownModels) if (m.drawingAutoscale !== false) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, false), vr, scene.offsetOf(m.id)));
+        if (isPricePane) for (const m of scene.indicators.values()) if (m.drawingAutoscale !== false) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, true), vr, scene.offsetOf(m.id)));
         return dr;
     }
 
@@ -480,5 +480,4 @@ function setDash(ctx: CanvasRenderingContext2D, style: LineStyle): void {
     else if (style === 'dotted') ctx.setLineDash([2, 3]);
     else ctx.setLineDash([]);
 }
-
 

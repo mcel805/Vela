@@ -2,6 +2,14 @@
 
 All notable changes to Vela, newest first.
 
+## [Unreleased]
+
+### Added
+
+- **Drawing scale control.** Indicators can keep distant levels on the chart without
+  stretching the automatic price scale by setting `drawingAutoscale: false` on their
+  model. Drawings retain their price coordinates and appear when the view reaches them.
+
 ## [0.8.0]
 
 ### Added

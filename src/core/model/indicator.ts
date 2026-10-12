@@ -85,6 +85,12 @@ export interface IndicatorModel {
      */
     ownScale?: boolean;
     /**
+     * `false` keeps Pine drawings on the pane's price coordinates without expanding
+     * its automatic scale. Distant levels can then clip outside the visible window.
+     * Absent/true includes drawings in autoscale. Series scaling is unchanged.
+     */
+    drawingAutoscale?: boolean;
+    /**
      * Chart time (epoch ms) of the execution's FIRST bar. Index-aligned payloads —
      * dense series point/bar arrays and `bar_index` drawing coordinates — count from
      * this bar, so a renderer aligns them to the chart via the offset of this time in

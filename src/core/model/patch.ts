@@ -31,6 +31,8 @@ export interface ValuePatch {
      * so a model that once had an anchor would otherwise keep that stale offset.
      */
     anchorTime?: Millis | null;
+    /** Drawing scale participation for this run; absent leaves the mounted value unchanged. */
+    drawingAutoscale?: boolean;
     series: SeriesValueDelta[];
     /**
      * Full drawing snapshots for this tick. Pine drawing containers are emitted

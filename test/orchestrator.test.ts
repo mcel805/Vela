@@ -212,6 +212,7 @@ class MockEngine implements ScriptingEngine {
     policyA = false;
     /** Test knob: emit a strategy-style trade-execution pair with every model. */
     emitTrades = false;
+    drawingAutoscale: boolean | undefined;
     /** Test knob: prepare-time meta declares this compact shorttitle. */
     declareShortTitle: string | undefined;
     runCount: Record<string, number> = {};
@@ -301,6 +302,7 @@ class MockEngine implements ScriptingEngine {
             : {};
         return {
             ...trades,
+            drawingAutoscale: this.drawingAutoscale,
             id: token.instanceId,
             title: 'Mock',
             overlay: token.overlay,
@@ -1292,6 +1294,27 @@ describe('EngineOrchestrator', () => {
 
         expect(engine.runCount[ind.id] ?? 0).toBeGreaterThan(0);
         expect(renderer.mountedModels.some((m) => m.id === ind.id)).toBe(true);
+    });
+
+    it('drawing scale participation travels through live value patches and can return to the default', async () => {
+        const renderer = new FakeRenderer(), engine = new MockEngine();
+        engine.drawingAutoscale = false;
+        const chart = new Vela({} as unknown as HTMLElement, { live: true }, { renderer, engines: [engine], dataFeed: new MockDataFeed() });
+        const ind = chart.addIndicator('//@version=6\nindicator("Levels", overlay=true)\nplot(close)');
+        await chart.ready();
+        await flush();
+        engine.emitStream(ind.id);
+        await flush();
+        expect(renderer.mountedModels[renderer.mountedModels.length - 1]?.drawingAutoscale).toBe(false);
+        engine.emitStream(ind.id);
+        await flush();
+        expect(renderer.updatedPatches.some((p) => p.kind === 'value' && p.drawingAutoscale === false)).toBe(true);
+        engine.drawingAutoscale = undefined;
+        engine.emitStream(ind.id);
+        await flush();
+        const patch = renderer.updatedPatches[renderer.updatedPatches.length - 1];
+        expect(patch?.kind === 'value' ? patch.drawingAutoscale : undefined).toBe(true);
+        chart.destroy();
     });
 
     it('strategy trade executions ride the model into mounts, value patches and inspect()', async () => {

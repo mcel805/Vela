@@ -2924,6 +2924,7 @@ function modelToValuePatch(model: IndicatorModel): ValuePatch {
         // ALWAYS stated, `null` included: an omitted key leaves the renderer on the previous
         // run's offset, so a re-run that widened to the whole chart could not clear it.
         anchorTime: model.anchorTime ?? null,
+        drawingAutoscale: model.drawingAutoscale ?? true,
         series,
         lines: model.lines ?? [],
         boxes: model.boxes ?? [],

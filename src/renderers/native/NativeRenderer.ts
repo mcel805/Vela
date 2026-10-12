@@ -4250,6 +4250,7 @@ function leadingPointsBefore(model: IndicatorModel, headTime: number): number | 
 /** Apply a scene patch to a stored indicator model so the next frame reflects it. */
 function applyPatch(model: IndicatorModel, patch: ScenePatch): void {
     if (patch.kind === 'value') {
+        if (patch.drawingAutoscale !== undefined) model.drawingAutoscale = patch.drawingAutoscale;
         for (const delta of patch.series) {
             const s = model.series.find((x) => x.id === delta.seriesId);
             if (!s) continue;

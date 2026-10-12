@@ -35,6 +35,15 @@ Step by step:
 7. **Emit a neutral model.** The engine emits a neutral indicator model through `onModel` — on the first run and on every subsequent re-run or tick.
 8. **Route and mount.** The core routes the model to the right pane (overlay vs study), stamps the pane id and the element identities, and mounts it on the renderer, receiving back an opaque handle.
 
+### Drawing scale participation
+
+The native renderer includes visible Pine drawings in automatic pane scaling by
+default. An engine can emit `drawingAutoscale: false` on an `IndicatorModel` to
+keep those drawings on the pane's price coordinates without expanding its scale.
+This applies to both own-pane and forced-overlay drawings. Distant drawings clip
+outside the current price window and become visible when the user pans or zooms
+the price axis. Series keep their existing scale participation.
+
 ## Single ownership of data
 
 The core is the **sole** loader and streamer of primary price data. Engines do not fetch the bars they run on — they are *fed* a snapshot. The renderer does not fetch bars either — it is told what to paint. This single ownership is what makes the rest of the flow predictable.
