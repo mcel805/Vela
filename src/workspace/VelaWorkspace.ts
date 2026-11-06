@@ -1744,7 +1744,12 @@ export class VelaWorkspace {
         chart.on('viewport:changed', (range) => this.propagateViewport(cell.id, range));
         // Style sync: any committed config edit (settings dialog, applyConfig) mirrors
         // this cell's Canvas + Scales-and-lines slice onto its same-group followers.
-        chart.renderer.onConfigChanged(() => this.propagateStylePrefs(cell.id));
+        // Mark the workspace dirty as well: rendererConfig is captured by getState(),
+        // but without this signal a settings-only edit was never written to storage.
+        chart.renderer.onConfigChanged(() => {
+            this.propagateStylePrefs(cell.id);
+            this.markStateDirty();
+        });
         // A theme picked in ONE cell (its settings dialog's Canvas → Theme) re-skins the
         // WHOLE workspace — shared chrome plus every other cell.
         chart.on('theme:changed', (t) => this.setTheme(t));
