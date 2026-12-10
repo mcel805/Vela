@@ -55,7 +55,7 @@ export class Canvas2dBackend implements IRenderBackend {
         const i1 = Math.min(n - 1, Math.ceil(vr.to));
         if (i1 < i0) return;
 
-        const barColorMap = mergeBarColors(scene.indicators);
+        const barColorMap = scene.barColors();
         const panes = scene.orderedPanes();
 
         // Session highlights + the grid paint on the renderer's BACKDROP canvas, below
@@ -154,7 +154,10 @@ export class Canvas2dBackend implements IRenderBackend {
 
             // On top: price lines.
             ctx.globalAlpha = this.modelAlpha;
-            for (const m of models) { const mp = effPane(m); for (const pl of m.priceLines) this.drawHline(ctx, pl, mp, coords, dataW, theme); }
+            for (const m of models) {
+                const mp = effPane(m);
+                for (const pl of m.priceLines) this.drawHline(ctx, pl, mp, coords, dataW, theme);
+            }
 
             ctx.restore();
         }
@@ -251,7 +254,16 @@ export class Canvas2dBackend implements IRenderBackend {
     }
 
     /** Close-price line (also the top stroke of the area style). */
-    private drawPriceLine(ctx: CanvasRenderingContext2D, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, color: string, width: number): void {
+    private drawPriceLine(
+        ctx: CanvasRenderingContext2D,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        color: string,
+        width: number,
+    ): void {
         ctx.lineWidth = width;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
@@ -279,7 +291,16 @@ export class Canvas2dBackend implements IRenderBackend {
 
     /** Filled area under the close line: a vertical gradient from `topColor` (at the
      *  line) to `bottomColor` (at the pane floor). Defaults fade the line color out. */
-    private drawPriceArea(ctx: CanvasRenderingContext2D, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, topColor: string, bottomColor: string): void {
+    private drawPriceArea(
+        ctx: CanvasRenderingContext2D,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        topColor: string,
+        bottomColor: string,
+    ): void {
         const baseY = pane.bounds.top + pane.bounds.height;
         const pts: Array<{ x: number; y: number }> = [];
         let minY = Infinity;
@@ -541,7 +562,16 @@ export class Canvas2dBackend implements IRenderBackend {
         }
     }
 
-    private drawSeries(ctx: CanvasRenderingContext2D, spec: SeriesSpec, pane: PaneNode, coords: CoordinateSystem, i0: number, i1: number, theme: VelaTheme, off = 0): void {
+    private drawSeries(
+        ctx: CanvasRenderingContext2D,
+        spec: SeriesSpec,
+        pane: PaneNode,
+        coords: CoordinateSystem,
+        i0: number,
+        i1: number,
+        theme: VelaTheme,
+        off = 0,
+    ): void {
         // Off-pane series (legend/data-window-only readouts, hidden fill anchors) are
         // kept in the model for fills and readouts but never painted here.
         if (!seriesShownOn(spec, 'pane')) return;
@@ -571,7 +601,16 @@ export class Canvas2dBackend implements IRenderBackend {
         }
     }
 
-    private drawPolyline(ctx: CanvasRenderingContext2D, s: LineLikeSeries, pane: PaneNode, coords: CoordinateSystem, i0: number, i1: number, step: boolean, off = 0): void {
+    private drawPolyline(
+        ctx: CanvasRenderingContext2D,
+        s: LineLikeSeries,
+        pane: PaneNode,
+        coords: CoordinateSystem,
+        i0: number,
+        i1: number,
+        step: boolean,
+        off = 0,
+    ): void {
         ctx.lineWidth = Math.max(1, s.style.width);
         ctx.lineJoin = 'round';
         setDash(ctx, s.style.lineStyle);
@@ -661,7 +700,15 @@ export class Canvas2dBackend implements IRenderBackend {
         }
     }
 
-    private drawPointMarkers(ctx: CanvasRenderingContext2D, s: LineLikeSeries, pane: PaneNode, coords: CoordinateSystem, i0: number, i1: number, off = 0): void {
+    private drawPointMarkers(
+        ctx: CanvasRenderingContext2D,
+        s: LineLikeSeries,
+        pane: PaneNode,
+        coords: CoordinateSystem,
+        i0: number,
+        i1: number,
+        off = 0,
+    ): void {
         const r = Math.max(1.5, s.style.width);
         for (let i = i0; i <= i1; i += 1) {
             const p = s.points[i - off];
@@ -686,7 +733,16 @@ export class Canvas2dBackend implements IRenderBackend {
         }
     }
 
-    private drawPlotCandles(ctx: CanvasRenderingContext2D, s: CandleSeries, pane: PaneNode, coords: CoordinateSystem, i0: number, i1: number, theme: VelaTheme, off = 0): void {
+    private drawPlotCandles(
+        ctx: CanvasRenderingContext2D,
+        s: CandleSeries,
+        pane: PaneNode,
+        coords: CoordinateSystem,
+        i0: number,
+        i1: number,
+        theme: VelaTheme,
+        off = 0,
+    ): void {
         const spacing = coords.bodySpacing();
         const up = s.style?.up ?? theme.upColor;
         const down = s.style?.down ?? theme.downColor;
@@ -732,7 +788,16 @@ export class Canvas2dBackend implements IRenderBackend {
         }
     }
 
-    private drawFill(ctx: CanvasRenderingContext2D, model: IndicatorModel, fill: Fill, pane: PaneNode, coords: CoordinateSystem, i0: number, i1: number, off = 0): void {
+    private drawFill(
+        ctx: CanvasRenderingContext2D,
+        model: IndicatorModel,
+        fill: Fill,
+        pane: PaneNode,
+        coords: CoordinateSystem,
+        i0: number,
+        i1: number,
+        off = 0,
+    ): void {
         const from = findPoints(model, fill.fromSeriesId);
         const to = findPoints(model, fill.toSeriesId);
         if (!from || !to) return;
@@ -822,23 +887,3 @@ function findPoints(model: IndicatorModel, seriesId: string): LineLikeSeries['po
     const s = model.series.find((x) => x.id === seriesId);
     return s && isLineLikeSeries(s) ? s.points : null;
 }
-
-const EMPTY_BARCOLORS: ReadonlyMap<number, string> = new Map();
-
-function mergeBarColors(indicators: Map<string, IndicatorModel>): ReadonlyMap<number, string> {
-    // Common case (no barcolor() anywhere) → shared empty map, no per-frame alloc.
-    let any = false;
-    for (const m of indicators.values()) {
-        if (m.barColors && m.barColors.length > 0) {
-            any = true;
-            break;
-        }
-    }
-    if (!any) return EMPTY_BARCOLORS;
-    const map = new Map<number, string>();
-    for (const m of indicators.values()) {
-        if (m.barColors) for (const bc of m.barColors) map.set(bc.time, bc.color);
-    }
-    return map;
-}
-

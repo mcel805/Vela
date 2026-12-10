@@ -34,10 +34,10 @@ plot(ta.ema(close, 20), color=color.orange, linewidth=2)`);
 
 The addon exports two engines with **identical Pine semantics**:
 
-| Export | Where scripts run | Use it when |
-| --- | --- | --- |
-| `PineEngine` | the main thread | simplest setup; light scripts |
-| `PineWorkerEngine` | a Web Worker | heavy scripts must never block the chart |
+| Export             | Where scripts run | Use it when                              |
+| ------------------ | ----------------- | ---------------------------------------- |
+| `PineEngine`       | the main thread   | simplest setup; light scripts            |
+| `PineWorkerEngine` | a Web Worker      | heavy scripts must never block the chart |
 
 `PineWorkerEngine` needs no configuration: the worker source is inlined into the addon's
 bundle at build time and spawned from a Blob URL. Under a Content-Security-Policy that
@@ -103,7 +103,7 @@ The addon publishes browser globals next to Vela™'s. **Load order is the contr
 
 `pinets` is **AGPL-3.0**, so `@luxalgo/vela-pinets` is AGPL-3.0 too. That is precisely
 why it is a separate package: Vela™ itself stays **Apache-2.0** and contains no Pine code.
-Installing the addon brings the AGPL obligations into *your* deployment — decide that
+Installing the addon brings the AGPL obligations into _your_ deployment — decide that
 deliberately. If you cannot take them on, write an engine for the language you need
 against the port instead.
 
@@ -122,5 +122,5 @@ one sitting — the one the Vela™ playground itself runs.
 - [Adding an engine](../contributing/adding-an-engine.md) — the port, in full.
 - [The plugin SDK](../contributing/plugin-sdk.md) — `registerDefaultEngine` and the model
   vocabulary engines build with.
-- [Native indicators](./api-reference.md) — core-computed indicators (volume, VPVR) that
-  need no engine at all.
+- [Native indicators](./api-reference.md) — core-computed indicators that need no engine
+  at all, including Wave Trend.

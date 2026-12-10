@@ -7,7 +7,14 @@ import { isLineLikeSeries, seriesShownOn } from '../../../core/model/series';
 import type { CoordinateSystem } from '../core/CoordinateSystem';
 import type { SceneGraph, PaneNode } from '../core/SceneGraph';
 import { candleTier, wickWidth, candleGeometry, snapY, aggregateCandleColumns } from './candle-lod';
-import { BASELINE_TOP_LINE, BASELINE_BOTTOM_LINE, BASELINE_FILL_ALPHA, BASELINE_FILL_ALPHA_FAR, withAlpha as cssWithAlpha, effectiveCandlePaint } from '../core/chartConfig';
+import {
+    BASELINE_TOP_LINE,
+    BASELINE_BOTTOM_LINE,
+    BASELINE_FILL_ALPHA,
+    BASELINE_FILL_ALPHA_FAR,
+    withAlpha as cssWithAlpha,
+    effectiveCandlePaint,
+} from '../core/chartConfig';
 import type { IRenderBackend } from './IRenderBackend';
 import { Batch, type RGBA } from './gl/Batch';
 import { parseColor } from './gl/color';
@@ -332,7 +339,7 @@ export class WebGL2Backend implements IRenderBackend {
         gl.enable(gl.BLEND);
         gl.enable(gl.SCISSOR_TEST);
 
-        const barColorMap = mergeBarColors(scene.indicators);
+        const barColorMap = scene.barColors();
         const panes = scene.orderedPanes();
         const liveSlices = new Set<HTMLCanvasElement>();
         for (const pane of panes) {
@@ -435,7 +442,10 @@ export class WebGL2Backend implements IRenderBackend {
                 // and layers bound to a hidden/removed series — above the forced series too,
                 // since drawings always paint over their own plots.
                 drawSlicesUpTo(Infinity);
-                for (const m of models) { const mp = effPane(m); for (const pl of m.priceLines) this.emitHline(b, pl, mp, coords, dataW, theme); }
+                for (const m of models) {
+                    const mp = effPane(m);
+                    for (const pl of m.priceLines) this.emitHline(b, pl, mp, coords, dataW, theme);
+                }
                 b.alpha = 1;
             }
             flush();
@@ -682,7 +692,16 @@ export class WebGL2Backend implements IRenderBackend {
                 return;
             case 'area': {
                 const lineColor = st.area.lineColor ?? theme.upColor;
-                this.emitPriceArea(b, bars, i0, i1, coords, pane, parseColor(st.area.topColor ?? lineColor), parseColor(st.area.bottomColor ?? 'rgba(0,0,0,0)'));
+                this.emitPriceArea(
+                    b,
+                    bars,
+                    i0,
+                    i1,
+                    coords,
+                    pane,
+                    parseColor(st.area.topColor ?? lineColor),
+                    parseColor(st.area.bottomColor ?? 'rgba(0,0,0,0)'),
+                );
                 this.emitPriceLine(b, bars, i0, i1, coords, pane, parseColor(lineColor), st.area.width);
                 return;
             }
@@ -696,7 +715,17 @@ export class WebGL2Backend implements IRenderBackend {
     }
 
     /** OHLC bars: high-low stick + left open tick + right close tick (no body). */
-    private emitBars(b: Batch, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, up: string, down: string, barColors: ReadonlyMap<number, string>): void {
+    private emitBars(
+        b: Batch,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        up: string,
+        down: string,
+        barColors: ReadonlyMap<number, string>,
+    ): void {
         const spacing = coords.bodySpacing();
         const tier = candleTier(spacing);
         if (tier === 'aggregate') {
@@ -784,7 +813,17 @@ export class WebGL2Backend implements IRenderBackend {
      * the baseline blending to the fainter near-baseline fill at it. A dashed baseline
      * marker + the per-segment line on top.
      */
-    private emitBaseline(b: Batch, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, scene: SceneGraph, theme: VelaTheme, dataW: number): void {
+    private emitBaseline(
+        b: Batch,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        scene: SceneGraph,
+        theme: VelaTheme,
+        dataW: number,
+    ): void {
         const baseline = scene.baselinePriceFor(pane.scale);
         const baseY = coords.priceToY(baseline, pane.scale, pane.bounds);
         const bs = scene.style.baseline;
@@ -821,7 +860,7 @@ export class WebGL2Backend implements IRenderBackend {
             // Split the fill AT the baseline crossing (mirrors the stroke split below): a
             // single quad down to the baseline would straddle both sides and bleed one
             // side's fill color onto the other. Each half is a triangle wholly on its side.
-            if ((a.y <= baseY) !== (c.y <= baseY) && c.y !== a.y) {
+            if (a.y <= baseY !== c.y <= baseY && c.y !== a.y) {
                 const t = (baseY - a.y) / (c.y - a.y);
                 const xCross = a.x + (c.x - a.x) * t;
                 b.tri(a.x, a.y, sideFill(a.y), xCross, baseY, farFill(a.y), a.x, baseY, farFill(a.y));
@@ -849,7 +888,17 @@ export class WebGL2Backend implements IRenderBackend {
         }
     }
 
-    private emitCandles(b: Batch, scene: SceneGraph, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, theme: VelaTheme, barColors: ReadonlyMap<number, string>): void {
+    private emitCandles(
+        b: Batch,
+        scene: SceneGraph,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        theme: VelaTheme,
+        barColors: ReadonlyMap<number, string>,
+    ): void {
         const spacing = coords.bodySpacing();
         const tier = candleTier(spacing);
         // A candle-based plugin style paints with its OWN cosmetics (unset keys inherit
@@ -940,7 +989,15 @@ export class WebGL2Backend implements IRenderBackend {
      * cost stays bounded by screen width, not bar count. `colorOf` is the calling
      * style's per-bar paint rule (candles and OHLC bars resolve theirs differently).
      */
-    private emitCandlesAggregated(b: Batch, bars: OHLCV[], i0: number, i1: number, coords: CoordinateSystem, pane: PaneNode, colorOf: (bar: OHLCV) => string): void {
+    private emitCandlesAggregated(
+        b: Batch,
+        bars: OHLCV[],
+        i0: number,
+        i1: number,
+        coords: CoordinateSystem,
+        pane: PaneNode,
+        colorOf: (bar: OHLCV) => string,
+    ): void {
         const yOf = (price: number): number => coords.priceToY(price, pane.scale, pane.bounds);
         for (const s of aggregateCandleColumns(bars, i0, i1, (i) => coords.logicalToX(i), yOf, colorOf)) {
             const c = parseColor(s.color);
@@ -991,7 +1048,10 @@ export class WebGL2Backend implements IRenderBackend {
         for (let i = Math.max(1, i0 - 1); i <= i1; i += 1) {
             const p = s.points[i - off];
             const pv = s.points[i - 1 - off];
-            if (!p || p.value === null || !pv || pv.value === null) { have = false; continue; }
+            if (!p || p.value === null || !pv || pv.value === null) {
+                have = false;
+                continue;
+            }
             const x = coords.logicalToX(i);
             const y = coords.priceToY(p.value, pane.scale, pane.bounds);
             const px = coords.logicalToX(i - 1);
@@ -1159,22 +1219,4 @@ function fadeAlpha(c: RGBA, t: number): RGBA {
 function findPoints(model: IndicatorModel, seriesId: string): LineLikeSeries['points'] | null {
     const s = model.series.find((x) => x.id === seriesId);
     return s && isLineLikeSeries(s) ? s.points : null;
-}
-
-const EMPTY_BARCOLORS: ReadonlyMap<number, string> = new Map();
-
-function mergeBarColors(indicators: Map<string, IndicatorModel>): ReadonlyMap<number, string> {
-    let any = false;
-    for (const m of indicators.values()) {
-        if (m.barColors && m.barColors.length > 0) {
-            any = true;
-            break;
-        }
-    }
-    if (!any) return EMPTY_BARCOLORS;
-    const map = new Map<number, string>();
-    for (const m of indicators.values()) {
-        if (m.barColors) for (const bc of m.barColors) map.set(bc.time, bc.color);
-    }
-    return map;
 }

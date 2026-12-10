@@ -17,13 +17,13 @@ import { VelaWorkspace } from '@luxalgo/vela/workspace';
 import { BinanceProvider } from '@luxalgo/vela/providers/binance';
 ```
 
-| Entry | What it exports |
-|---|---|
-| `@luxalgo/vela` | The headless chart core, native renderer, drawings, ports, plugin SDK re-exports. |
-| `@luxalgo/vela/workspace` | The full chart app (one chart or a multi-chart grid). |
-| `@luxalgo/vela/ui` | The component kit and `KeymapManager`. |
-| `@luxalgo/vela/plugin` | The extension SDK (chart types, renderer layers, widget contributions). |
-| `@luxalgo/vela/providers/binance` · `/coinbase` · `/hyperliquid` | Ready-made data providers. |
+| Entry                                                            | What it exports                                                                   |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `@luxalgo/vela`                                                  | The headless chart core, native renderer, drawings, ports, plugin SDK re-exports. |
+| `@luxalgo/vela/workspace`                                        | The full chart app (one chart or a multi-chart grid).                             |
+| `@luxalgo/vela/ui`                                               | The component kit and `KeymapManager`.                                            |
+| `@luxalgo/vela/plugin`                                           | The extension SDK (chart types, renderer layers, widget contributions).           |
+| `@luxalgo/vela/providers/binance` · `/coinbase` · `/hyperliquid` | Ready-made data providers.                                                        |
 
 ## Browser bundle (script tag)
 
@@ -40,17 +40,18 @@ resolve `@luxalgo/vela` to that same global, so the library is never loaded twic
 
 Vela™ is built around swappable **layers**. The core is small; you opt into the parts you need.
 
-| Piece | Status | Notes |
-|---|---|---|
-| **Core + native renderer** | Included, default | Renders candles out of the box. |
-| **Scripting engine** | **Not shipped** | Install an addon (Pine Script: `@luxalgo/vela-pinets` + its `pinets` peer) or write one against the port. See [Scripting engines](./scripting-engines.md). Candles work without any. |
-| **Provider data feed** | Included | Used when you fetch bars instead of supplying them. |
+| Piece                      | Status            | Notes                                                                                                                                                                                |
+| -------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Core + native renderer** | Included, default | Renders candles out of the box.                                                                                                                                                      |
+| **Scripting engine**       | **Not shipped**   | Install an addon (Pine Script: `@luxalgo/vela-pinets` + its `pinets` peer) or write one against the port. See [Scripting engines](./scripting-engines.md). Candles work without any. |
+| **Provider data feed**     | Included          | Used when you fetch bars instead of supplying them.                                                                                                                                  |
 
 - **Candles work with zero extra setup.** The native renderer is the default: WebGL2
   with a canvas2d fallback.
-- **Indicators are opt-in.** They require a scripting engine (a separate package you
-  install) **and** that engine registered on the chart. See
-  [Scripting engines](./scripting-engines.md) and [quickstart.md](./quickstart.md).
+- **Scripted indicators are opt-in.** They require a scripting engine (a separate package
+  you install) **and** that engine registered on the chart. Built-in native indicators,
+  such as Wave Trend, run without a scripting engine. See [Scripting engines](./scripting-engines.md),
+  [the API reference](./api-reference.md), and [quickstart.md](./quickstart.md).
 
 ## Recommended first run
 

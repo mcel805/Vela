@@ -55,8 +55,18 @@ function makeBars(n: number): OHLCV[] {
 
 class FakeRenderer implements IChartRenderer {
     readonly capabilities: RendererCapabilities = {
-        panes: true, paneManagement: false, fills: 'primitive', bgcolor: 'primitive', hline: 'native',
-        markers: true, barcolor: 'approximated', perPointColor: true, drawings: true, userDrawings: false, tables: true, inputsUI: true,
+        panes: true,
+        paneManagement: false,
+        fills: 'primitive',
+        bgcolor: 'primitive',
+        hline: 'native',
+        markers: true,
+        barcolor: 'approximated',
+        perPointColor: true,
+        drawings: true,
+        userDrawings: false,
+        tables: true,
+        inputsUI: true,
     };
     mounted = false;
     bars: OHLCV[] = [];
@@ -73,49 +83,110 @@ class FakeRenderer implements IChartRenderer {
     private viewportCb: ((r: VisibleRange) => void) | null = null;
     private removeCb: ((id: string) => void) | null = null;
 
-    mount(_c: HTMLElement, _t: VelaTheme): void { this.mounted = true; }
+    mount(_c: HTMLElement, _t: VelaTheme): void {
+        this.mounted = true;
+    }
     themes: VelaTheme[] = [];
-    setTheme(t: VelaTheme): void { this.themes.push(t); }
+    setTheme(t: VelaTheme): void {
+        this.themes.push(t);
+    }
     resize(): void {}
     readonly name = 'fake';
     readonly features: readonly string[] = [];
     applyFeature(): void {}
     /** Test knob: what `readFeature('priceStyle')` reports (a chart CONSTRUCTED in a style). */
     priceStyleFeature: unknown = undefined;
-    readFeature(key: string): unknown { return key === 'priceStyle' ? this.priceStyleFeature : undefined; }
+    readFeature(key: string): unknown {
+        return key === 'priceStyle' ? this.priceStyleFeature : undefined;
+    }
     destroy(): void {}
-    setBars(bars: OHLCV[], opts?: { preserveView?: boolean }): void { this.bars = bars; this.setBarsCalls.push({ n: bars.length, preserveView: !!opts?.preserveView }); }
+    setBars(bars: OHLCV[], opts?: { preserveView?: boolean }): void {
+        this.bars = bars;
+        this.setBarsCalls.push({ n: bars.length, preserveView: !!opts?.preserveView });
+    }
     updatedBars: OHLCV[] = [];
-    updateBar(bar: OHLCV): void { this.updatedBars.push(bar); }
-    ensurePane(pane: Pane): void { this.panes.push(pane); }
+    updateBar(bar: OHLCV): void {
+        this.updatedBars.push(bar);
+    }
+    ensurePane(pane: Pane): void {
+        this.panes.push(pane);
+    }
     removedPanes: string[] = [];
-    removePane(id: string): void { this.removedPanes.push(id); }
-    mountIndicator(model: IndicatorModel): IndicatorRenderHandle { this.mountedModels.push(model); return { id: model.id }; }
+    removePane(id: string): void {
+        this.removedPanes.push(id);
+    }
+    mountIndicator(model: IndicatorModel): IndicatorRenderHandle {
+        this.mountedModels.push(model);
+        return { id: model.id };
+    }
     updatedPatches: ScenePatch[] = [];
-    updateIndicator(h: IndicatorRenderHandle, p: ScenePatch): void { this.updatedIds.push(h.id); this.updatedPatches.push(p); }
-    removeIndicator(h: IndicatorRenderHandle): void { this.removed.push(h.id); }
+    updateIndicator(h: IndicatorRenderHandle, p: ScenePatch): void {
+        this.updatedIds.push(h.id);
+        this.updatedPatches.push(p);
+    }
+    removeIndicator(h: IndicatorRenderHandle): void {
+        this.removed.push(h.id);
+    }
     setIndicatorInputs(_h: IndicatorRenderHandle, _v: Record<string, InputValue>): void {}
     indicatorVisible = new Map<string, boolean>();
-    setIndicatorVisible(h: IndicatorRenderHandle, visible: boolean): void { this.indicatorVisible.set(h.id, visible); }
+    setIndicatorVisible(h: IndicatorRenderHandle, visible: boolean): void {
+        this.indicatorVisible.set(h.id, visible);
+    }
     private inputChangeCb: ((e: InputChangeEvent) => void) | null = null;
-    onInputChange(cb: (e: InputChangeEvent) => void): Unsubscribe { this.inputChangeCb = cb; return () => { this.inputChangeCb = null; }; }
+    onInputChange(cb: (e: InputChangeEvent) => void): Unsubscribe {
+        this.inputChangeCb = cb;
+        return () => {
+            this.inputChangeCb = null;
+        };
+    }
     /** Test helper: simulate a settings-dialog edit (input or declaration prop). */
-    fireInputChange(e: InputChangeEvent): void { this.inputChangeCb?.(e); }
-    onRemoveIndicator(cb: (id: string) => void): Unsubscribe { this.removeCb = cb; return () => { this.removeCb = null; }; }
+    fireInputChange(e: InputChangeEvent): void {
+        this.inputChangeCb?.(e);
+    }
+    onRemoveIndicator(cb: (id: string) => void): Unsubscribe {
+        this.removeCb = cb;
+        return () => {
+            this.removeCb = null;
+        };
+    }
     private toggleVisibleCb: ((id: string, visible: boolean) => void) | null = null;
-    onToggleIndicatorVisible(cb: (id: string, visible: boolean) => void): Unsubscribe { this.toggleVisibleCb = cb; return () => { this.toggleVisibleCb = null; }; }
+    onToggleIndicatorVisible(cb: (id: string, visible: boolean) => void): Unsubscribe {
+        this.toggleVisibleCb = cb;
+        return () => {
+            this.toggleVisibleCb = null;
+        };
+    }
     /** Test helper: simulate the in-chart legend eye toggle. */
-    fireToggleVisible(id: string, visible: boolean): void { this.toggleVisibleCb?.(id, visible); }
+    fireToggleVisible(id: string, visible: boolean): void {
+        this.toggleVisibleCb?.(id, visible);
+    }
     /** Test helper: simulate the in-chart legend ✕ on an indicator. */
-    fireRemove(id: string): void { this.removeCb?.(id); }
-    onCrosshairMove(_cb: (e: CrosshairEvent) => void): Unsubscribe { return () => {}; }
-    onClick(_cb: (e: ClickEvent) => void): Unsubscribe { return () => {}; }
-    getVisibleRange(): VisibleRange | null { return null; }
+    fireRemove(id: string): void {
+        this.removeCb?.(id);
+    }
+    onCrosshairMove(_cb: (e: CrosshairEvent) => void): Unsubscribe {
+        return () => {};
+    }
+    onClick(_cb: (e: ClickEvent) => void): Unsubscribe {
+        return () => {};
+    }
+    getVisibleRange(): VisibleRange | null {
+        return null;
+    }
     visibleRangeCalls: VisibleRange[] = [];
-    setVisibleRange(r: VisibleRange): void { this.visibleRangeCalls.push(r); }
-    onViewportChange(cb: (r: VisibleRange) => void): Unsubscribe { this.viewportCb = cb; return () => { this.viewportCb = null; }; }
+    setVisibleRange(r: VisibleRange): void {
+        this.visibleRangeCalls.push(r);
+    }
+    onViewportChange(cb: (r: VisibleRange) => void): Unsubscribe {
+        this.viewportCb = cb;
+        return () => {
+            this.viewportCb = null;
+        };
+    }
     /** Test helper: simulate a pan/zoom viewport change. */
-    fireViewport(range: VisibleRange): void { this.viewportCb?.(range); }
+    fireViewport(range: VisibleRange): void {
+        this.viewportCb?.(range);
+    }
     // Native-layer data: capture each push by type (presence of setNativeData also gates auto-add).
     volumePushes: unknown[] = [];
     vpvrPushes: unknown[] = [];
@@ -128,19 +199,32 @@ class FakeRenderer implements IChartRenderer {
     }
     // Price-style change seam (style-driven data engines follow it).
     private priceStyleCb: ((style: PriceStyle) => void) | null = null;
-    onPriceStyleChange(cb: (style: PriceStyle) => void): Unsubscribe { this.priceStyleCb = cb; return () => { this.priceStyleCb = null; }; }
+    onPriceStyleChange(cb: (style: PriceStyle) => void): Unsubscribe {
+        this.priceStyleCb = cb;
+        return () => {
+            this.priceStyleCb = null;
+        };
+    }
     /** Test helper: simulate the chart-type dropdown / settings dialog switching the price style. */
-    firePriceStyle(style: PriceStyle): void { this.priceStyleCb?.(style); }
+    firePriceStyle(style: PriceStyle): void {
+        this.priceStyleCb?.(style);
+    }
     statuses: { id: string; status: string }[] = [];
-    setIndicatorStatus(h: IndicatorRenderHandle, status: string): void { this.statuses.push({ id: h.id, status }); }
+    setIndicatorStatus(h: IndicatorRenderHandle, status: string): void {
+        this.statuses.push({ id: h.id, status });
+    }
 }
 
 const FIVE_MIN = 300_000;
 
 /** Market-data feed: synthesizes 50 bars, no live ticks. */
 class MockDataFeed implements MarketDataFeed {
-    load(): Promise<OHLCV[]> { return Promise.resolve(makeBars(50)); }
-    subscribe(): Unsubscribe { return () => {}; }
+    load(): Promise<OHLCV[]> {
+        return Promise.resolve(makeBars(50));
+    }
+    subscribe(): Unsubscribe {
+        return () => {};
+    }
 }
 
 /** A feed that honors `cfg.bars`, for exercising the preview→full split. */
@@ -148,8 +232,12 @@ class MockDataFeed implements MarketDataFeed {
  *  progressive head + its backfill extensions see one consistent market. */
 class SizedDataFeed implements MarketDataFeed {
     private readonly all = makeBars(30_000);
-    load(cfg: { bars?: number }): Promise<OHLCV[]> { return Promise.resolve(this.all.slice(-(cfg.bars ?? 500)).map((b) => ({ ...b }))); }
-    subscribe(): Unsubscribe { return () => {}; }
+    load(cfg: { bars?: number }): Promise<OHLCV[]> {
+        return Promise.resolve(this.all.slice(-(cfg.bars ?? 500)).map((b) => ({ ...b })));
+    }
+    subscribe(): Unsubscribe {
+        return () => {};
+    }
     loadRange(_cfg: unknown, range: BarRange): Promise<OHLCV[]> {
         const to = range.to ?? Infinity;
         let out = this.all.filter((b) => b.time <= to);
@@ -172,8 +260,12 @@ class DeepHistoryFeed implements MarketDataFeed {
     gate = false;
     private gated: (() => void)[] = [];
     private readonly all: OHLCV[];
-    constructor(total: number) { this.all = makeBars(total); }
-    load(cfg: { bars?: number }): Promise<OHLCV[]> { return Promise.resolve(this.all.slice(-(cfg.bars ?? 500)).map((b) => ({ ...b }))); }
+    constructor(total: number) {
+        this.all = makeBars(total);
+    }
+    load(cfg: { bars?: number }): Promise<OHLCV[]> {
+        return Promise.resolve(this.all.slice(-(cfg.bars ?? 500)).map((b) => ({ ...b })));
+    }
     async loadRange(_cfg: unknown, range: BarRange): Promise<OHLCV[]> {
         this.rangeCalls.push({ ...range });
         if (this.gate) await new Promise<void>((r) => this.gated.push(r));
@@ -184,8 +276,14 @@ class DeepHistoryFeed implements MarketDataFeed {
         return out.map((b) => ({ ...b }));
     }
     /** Release every gated ranged fetch. */
-    release(): void { const g = this.gated; this.gated = []; for (const r of g) r(); }
-    subscribe(): Unsubscribe { return () => {}; }
+    release(): void {
+        const g = this.gated;
+        this.gated = [];
+        for (const r of g) r();
+    }
+    subscribe(): Unsubscribe {
+        return () => {};
+    }
 }
 
 /** A live feed the test drives by hand: captures the subscriber + records ranged backfills. */
@@ -194,14 +292,18 @@ class GapFeed implements MarketDataFeed {
     rangeCalls: BarRange[] = [];
     rangeResult: OHLCV[] = [];
     constructor(private readonly n: number) {}
-    load(): Promise<OHLCV[]> { return Promise.resolve(makeBars(this.n)); }
+    load(): Promise<OHLCV[]> {
+        return Promise.resolve(makeBars(this.n));
+    }
     loadRange(_cfg: unknown, range: BarRange): Promise<OHLCV[]> {
         this.rangeCalls.push(range);
         return Promise.resolve(this.rangeResult);
     }
     subscribe(_cfg: unknown, onBar: (bar: OHLCV) => void): Unsubscribe {
         this.push = onBar;
-        return () => { this.push = null; };
+        return () => {
+            this.push = null;
+        };
     }
 }
 
@@ -212,6 +314,7 @@ class MockEngine implements ScriptingEngine {
     policyA = false;
     /** Test knob: emit a strategy-style trade-execution pair with every model. */
     emitTrades = false;
+    drawingAutoscale: boolean | undefined;
     /** Test knob: prepare-time meta declares this compact shorttitle. */
     declareShortTitle: string | undefined;
     runCount: Record<string, number> = {};
@@ -259,8 +362,13 @@ class MockEngine implements ScriptingEngine {
                     stopped = true;
                     this.streamStops[id] = (this.streamStops[id] ?? 0) + 1;
                 },
-                update: (next) => { inputs = next; sink.inputs = next; },
-                setVisibleRange: (r) => { this.lastVisibleRange[id] = r; },
+                update: (next) => {
+                    inputs = next;
+                    sink.inputs = next;
+                },
+                setVisibleRange: (r) => {
+                    this.lastVisibleRange[id] = r;
+                },
                 notifyBars: () => {},
             };
         }
@@ -271,9 +379,17 @@ class MockEngine implements ScriptingEngine {
         let deferred = this.policyA && req.historyState === 'backfill';
         if (!deferred) emit();
         return {
-            stop: () => { stopped = true; },
-            update: (next) => { inputs = next; if (!deferred) emit(); },
-            setVisibleRange: (r) => { this.lastVisibleRange[id] = r; if (!deferred) emit(); },
+            stop: () => {
+                stopped = true;
+            },
+            update: (next) => {
+                inputs = next;
+                if (!deferred) emit();
+            },
+            setVisibleRange: (r) => {
+                this.lastVisibleRange[id] = r;
+                if (!deferred) emit();
+            },
             notifyBars: (reason) => {
                 if (this.policyA && reason === 'backfill') return;
                 if (reason === 'complete') deferred = false;
@@ -291,16 +407,26 @@ class MockEngine implements ScriptingEngine {
     private buildModel(prepared: PreparedScript, bars: OHLCV[], inputs?: Record<string, InputValue>): IndicatorModel {
         const token = prepared.token as { instanceId: string; overlay: boolean };
         const length = Number(inputs?.Length ?? 14);
-        const trades = this.emitTrades && bars.length >= 2
-            ? {
-                  trades: [
-                      { time: bars[0]!.time, price: bars[0]!.close, side: 'buy' as const, kind: 'entry' as const, label: 'Long', qty: 2, tradeId: 't1' },
-                      { time: bars[bars.length - 1]!.time, price: bars[bars.length - 1]!.close, side: 'sell' as const, kind: 'exit' as const, label: 'Exit', qty: 2, tradeId: 't1' },
-                  ],
-              }
-            : {};
+        const trades =
+            this.emitTrades && bars.length >= 2
+                ? {
+                      trades: [
+                          { time: bars[0]!.time, price: bars[0]!.close, side: 'buy' as const, kind: 'entry' as const, label: 'Long', qty: 2, tradeId: 't1' },
+                          {
+                              time: bars[bars.length - 1]!.time,
+                              price: bars[bars.length - 1]!.close,
+                              side: 'sell' as const,
+                              kind: 'exit' as const,
+                              label: 'Exit',
+                              qty: 2,
+                              tradeId: 't1',
+                          },
+                      ],
+                  }
+                : {};
         return {
             ...trades,
+            drawingAutoscale: this.drawingAutoscale,
             id: token.instanceId,
             title: 'Mock',
             overlay: token.overlay,
@@ -329,24 +455,59 @@ class TestNativeIndicator implements NativeIndicator {
     calls = { start: 0, onBars: 0, onViewport: 0, setInputs: 0, suspend: 0, resume: 0, stop: 0 };
     private ctx: NativeIndicatorContext | null = null;
     private suspended = false;
-    start(ctx: NativeIndicatorContext): void { this.calls.start += 1; this.ctx = ctx; this.emit(); }
-    onBars(): void { this.calls.onBars += 1; this.emit(); }
-    onViewport(): void { this.calls.onViewport += 1; this.emit(); }
-    setInputs(): void { this.calls.setInputs += 1; if (!this.suspended) this.emit(); }
-    suspend(): void { this.calls.suspend += 1; this.suspended = true; }
-    resume(): void { this.calls.resume += 1; this.suspended = false; this.emit(); }
-    stop(): void { this.calls.stop += 1; }
+    start(ctx: NativeIndicatorContext): void {
+        this.calls.start += 1;
+        this.ctx = ctx;
+        this.emit();
+    }
+    onBars(): void {
+        this.calls.onBars += 1;
+        this.emit();
+    }
+    onViewport(): void {
+        this.calls.onViewport += 1;
+        this.emit();
+    }
+    setInputs(): void {
+        this.calls.setInputs += 1;
+        if (!this.suspended) this.emit();
+    }
+    suspend(): void {
+        this.calls.suspend += 1;
+        this.suspended = true;
+    }
+    resume(): void {
+        this.calls.resume += 1;
+        this.suspended = false;
+        this.emit();
+    }
+    stop(): void {
+        this.calls.stop += 1;
+    }
     private emit(): void {
         const bars = this.ctx?.bars() ?? [];
         this.ctx?.emit({
-            series: [{ id: 'native:line:0', title: 'Native', paneId: 'unrouted', kind: 'line', points: bars.map((b) => ({ time: b.time, value: b.close })), style: { color: '#7d8aa0', width: 2, lineStyle: 'solid' } }],
+            series: [
+                {
+                    id: 'native:line:0',
+                    title: 'Native',
+                    paneId: 'unrouted',
+                    kind: 'line',
+                    points: bars.map((b) => ({ time: b.time, value: b.close })),
+                    style: { color: '#7d8aa0', width: 2, lineStyle: 'solid' },
+                },
+            ],
         });
     }
 }
 
 let lastNative: TestNativeIndicator;
 const testNativeDescriptor: NativeIndicatorDescriptor = {
-    type: 'test-native', title: 'Native Test', paneHint: 'price', overlay: true, reactsToViewport: true,
+    type: 'test-native',
+    title: 'Native Test',
+    paneHint: 'price',
+    overlay: true,
+    reactsToViewport: true,
     inputsSchema: () => [{ key: 'len', title: 'Length', type: 'int', defval: 5 }],
     defaultInputs: () => ({ len: 5 }),
     create: () => (lastNative = new TestNativeIndicator()),
@@ -546,8 +707,15 @@ describe('EngineOrchestrator', () => {
     it('addNativeIndicator: a multiInstance type creates a fresh instance per add, each mounted and removable on its own', async () => {
         const instances: TestNativeIndicator[] = [];
         const multiDescriptor: NativeIndicatorDescriptor = {
-            ...testNativeDescriptor, type: 'test-multi', title: 'Multi Native', multiInstance: true,
-            create: () => { const n = new TestNativeIndicator(); instances.push(n); return n; },
+            ...testNativeDescriptor,
+            type: 'test-multi',
+            title: 'Multi Native',
+            multiInstance: true,
+            create: () => {
+                const n = new TestNativeIndicator();
+                instances.push(n);
+                return n;
+            },
         };
         registerNativeIndicator(multiDescriptor);
         try {
@@ -563,7 +731,12 @@ describe('EngineOrchestrator', () => {
             expect(h2.id).not.toBe(h1.id);
             expect(instances).toHaveLength(2);
             expect(instances.every((n) => n.calls.start === 1)).toBe(true);
-            expect(renderer.mountedModels.filter((m) => m.native?.type === 'test-multi').map((m) => m.id).sort()).toEqual([h1.id, h2.id].sort());
+            expect(
+                renderer.mountedModels
+                    .filter((m) => m.native?.type === 'test-multi')
+                    .map((m) => m.id)
+                    .sort(),
+            ).toEqual([h1.id, h2.id].sort());
             expect(h1.inputValues()).toEqual({ len: 5 });
             expect(h2.inputValues()).toEqual({ len: 20 });
             // Presence is per instance; the catalog flags the type.
@@ -589,17 +762,37 @@ describe('EngineOrchestrator', () => {
         class StrictNative implements NativeIndicator {
             calls = { start: 0, suspend: 0, stop: 0 };
             private ctx: NativeIndicatorContext | null = null;
-            start(ctx: NativeIndicatorContext): void { this.calls.start += 1; this.ctx = ctx; ctx.emit({}); }
+            start(ctx: NativeIndicatorContext): void {
+                this.calls.start += 1;
+                this.ctx = ctx;
+                ctx.emit({});
+            }
             onBars(): void {}
             onViewport(): void {}
             setInputs(): void {}
-            suspend(): void { this.calls.suspend += 1; this.ctx!.pushData(null); }
+            suspend(): void {
+                this.calls.suspend += 1;
+                this.ctx!.pushData(null);
+            }
             resume(): void {}
-            stop(): void { this.calls.stop += 1; this.ctx!.pushData(null); }
+            stop(): void {
+                this.calls.stop += 1;
+                this.ctx!.pushData(null);
+            }
         }
         const made: StrictNative[] = [];
         // multiInstance so every add below mints a fresh instance to observe.
-        registerNativeIndicator({ ...testNativeDescriptor, type: 'strict-native', title: 'Strict', multiInstance: true, create: () => { const n = new StrictNative(); made.push(n); return n; } });
+        registerNativeIndicator({
+            ...testNativeDescriptor,
+            type: 'strict-native',
+            title: 'Strict',
+            multiInstance: true,
+            create: () => {
+                const n = new StrictNative();
+                made.push(n);
+                return n;
+            },
+        });
         try {
             const renderer = new FakeRenderer();
             const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [], dataFeed: new MockDataFeed() });
@@ -639,7 +832,11 @@ describe('EngineOrchestrator', () => {
         // empty model (the legend row) like the built-in layer natives do.
         class LayerNative implements NativeIndicator {
             ctx: NativeIndicatorContext | null = null;
-            start(ctx: NativeIndicatorContext): void { this.ctx = ctx; ctx.emit({}); ctx.pushData({ from: ctx.id }); }
+            start(ctx: NativeIndicatorContext): void {
+                this.ctx = ctx;
+                ctx.emit({});
+                ctx.pushData({ from: ctx.id });
+            }
             onBars(): void {}
             onViewport(): void {}
             setInputs(): void {}
@@ -649,8 +846,27 @@ describe('EngineOrchestrator', () => {
         }
         const singles: LayerNative[] = [];
         const multis: LayerNative[] = [];
-        registerNativeIndicator({ ...testNativeDescriptor, type: 'layer-single', title: 'Single', create: () => { const n = new LayerNative(); singles.push(n); return n; } });
-        registerNativeIndicator({ ...testNativeDescriptor, type: 'layer-multi', title: 'Multi', multiInstance: true, create: () => { const n = new LayerNative(); multis.push(n); return n; } });
+        registerNativeIndicator({
+            ...testNativeDescriptor,
+            type: 'layer-single',
+            title: 'Single',
+            create: () => {
+                const n = new LayerNative();
+                singles.push(n);
+                return n;
+            },
+        });
+        registerNativeIndicator({
+            ...testNativeDescriptor,
+            type: 'layer-multi',
+            title: 'Multi',
+            multiInstance: true,
+            create: () => {
+                const n = new LayerNative();
+                multis.push(n);
+                return n;
+            },
+        });
         try {
             const renderer = new FakeRenderer();
             const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [], dataFeed: new MockDataFeed() });
@@ -688,19 +904,39 @@ describe('EngineOrchestrator', () => {
         // A layer-painting native: series-less output declaring a categorical pane axis.
         class UnscaledNative implements NativeIndicator {
             private ctx: NativeIndicatorContext | null = null;
-            start(ctx: NativeIndicatorContext): void { this.ctx = ctx; this.emit(); }
-            onBars(): void { this.emit(); }
+            start(ctx: NativeIndicatorContext): void {
+                this.ctx = ctx;
+                this.emit();
+            }
+            onBars(): void {
+                this.emit();
+            }
             onViewport(): void {}
-            setInputs(): void { this.emit(); }
+            setInputs(): void {
+                this.emit();
+            }
             suspend(): void {}
-            resume(): void { this.emit(); }
+            resume(): void {
+                this.emit();
+            }
             stop(): void {}
             private emit(): void {
-                this.ctx?.emit({ paneAxis: { bands: [{ frac: 0.25, label: 'Top' }, { frac: 0.75, label: 'Bottom' }] } });
+                this.ctx?.emit({
+                    paneAxis: {
+                        bands: [
+                            { frac: 0.25, label: 'Top' },
+                            { frac: 0.75, label: 'Bottom' },
+                        ],
+                    },
+                });
             }
         }
         const unscaledDescriptor: NativeIndicatorDescriptor = {
-            ...testNativeDescriptor, type: 'test-unscaled', title: 'Unscaled Native', paneHint: 'new', overlay: false,
+            ...testNativeDescriptor,
+            type: 'test-unscaled',
+            title: 'Unscaled Native',
+            paneHint: 'new',
+            overlay: false,
             create: () => new UnscaledNative(),
         };
         registerNativeIndicator(testNativeDescriptor);
@@ -715,7 +951,12 @@ describe('EngineOrchestrator', () => {
 
             // The override rides the model so the renderer can relabel/suppress the pane's axis.
             const unscaledModel = renderer.mountedModels.find((m) => m.id === unscaled.id && m.native);
-            expect(unscaledModel?.paneAxis).toEqual({ bands: [{ frac: 0.25, label: 'Top' }, { frac: 0.75, label: 'Bottom' }] });
+            expect(unscaledModel?.paneAxis).toEqual({
+                bands: [
+                    { frac: 0.25, label: 'Top' },
+                    { frac: 0.75, label: 'Bottom' },
+                ],
+            });
             expect(unscaledModel?.series).toEqual([]);
             // An output without the override leaves the model without it (the renderer scales as usual).
             const plainModel = renderer.mountedModels.find((m) => m.id === plain.id && m.native);
@@ -747,8 +988,13 @@ describe('EngineOrchestrator', () => {
 
     it('availableNativeIndicators: catalogs registered types with supported/present/beta state', async () => {
         const betaDescriptor: NativeIndicatorDescriptor = {
-            type: 'test-beta', title: 'Beta Native', paneHint: 'price', overlay: true, beta: true,
-            inputsSchema: () => [], defaultInputs: () => ({}),
+            type: 'test-beta',
+            title: 'Beta Native',
+            paneHint: 'price',
+            overlay: true,
+            beta: true,
+            inputsSchema: () => [],
+            defaultInputs: () => ({}),
             create: () => new TestNativeIndicator(),
             isSupported: () => true, // has a gate, but this chart sets no symbol → treated as unsupported
         };
@@ -1011,7 +1257,9 @@ describe('EngineOrchestrator', () => {
             subscribe: () => () => {},
             loadProgressive: (_cfg, onBatch) => {
                 emit = onBatch;
-                return new Promise((res) => { finish = res; });
+                return new Promise((res) => {
+                    finish = res;
+                });
             },
         };
         const renderer = new FakeRenderer();
@@ -1023,7 +1271,10 @@ describe('EngineOrchestrator', () => {
         await chart.ready();
         expect(renderer.setBarsCalls).toEqual([{ n: 40, preserveView: false }]);
         emit!(all.slice(-110)); // deeper snapshot — repaints, viewport preserved
-        expect(renderer.setBarsCalls).toEqual([{ n: 40, preserveView: false }, { n: 110, preserveView: true }]);
+        expect(renderer.setBarsCalls).toEqual([
+            { n: 40, preserveView: false },
+            { n: 110, preserveView: true },
+        ]);
         finish!(all); // convergence — final paint + completion
         await chart.historyComplete();
         expect(renderer.setBarsCalls).toEqual([
@@ -1294,6 +1545,28 @@ describe('EngineOrchestrator', () => {
         expect(renderer.mountedModels.some((m) => m.id === ind.id)).toBe(true);
     });
 
+    it('drawing scale participation travels through live value patches and can return to the default', async () => {
+        const renderer = new FakeRenderer(),
+            engine = new MockEngine();
+        engine.drawingAutoscale = false;
+        const chart = new Vela({} as unknown as HTMLElement, { live: true }, { renderer, engines: [engine], dataFeed: new MockDataFeed() });
+        const ind = chart.addIndicator('//@version=6\nindicator("Levels", overlay=true)\nplot(close)');
+        await chart.ready();
+        await flush();
+        engine.emitStream(ind.id);
+        await flush();
+        expect(renderer.mountedModels[renderer.mountedModels.length - 1]?.drawingAutoscale).toBe(false);
+        engine.emitStream(ind.id);
+        await flush();
+        expect(renderer.updatedPatches.some((p) => p.kind === 'value' && p.drawingAutoscale === false)).toBe(true);
+        engine.drawingAutoscale = undefined;
+        engine.emitStream(ind.id);
+        await flush();
+        const patch = renderer.updatedPatches[renderer.updatedPatches.length - 1];
+        expect(patch?.kind === 'value' ? patch.drawingAutoscale : undefined).toBe(true);
+        chart.destroy();
+    });
+
     it('strategy trade executions ride the model into mounts, value patches and inspect()', async () => {
         const renderer = new FakeRenderer();
         const engine = new MockEngine();
@@ -1385,10 +1658,26 @@ class DeferredEngine extends MockEngine {
     }
     private deferredModel(id: string, overlay: boolean): IndicatorModel {
         return {
-            id, title: 'Mock', overlay, paneHint: overlay ? 'price' : 'new',
+            id,
+            title: 'Mock',
+            overlay,
+            paneHint: overlay ? 'price' : 'new',
             ...(this.emitShortTitle ? { shorttitle: this.emitShortTitle } : {}),
-            series: [{ id: `${id}:line:mock#0`, title: 'Mock', paneId: 'unrouted', kind: 'line', points: [{ time: 1, value: 1 }], style: { color: '#fff', width: 1, lineStyle: 'solid' } }],
-            fills: [], backgrounds: [], priceLines: [], inputs: [], inputValues: {},
+            series: [
+                {
+                    id: `${id}:line:mock#0`,
+                    title: 'Mock',
+                    paneId: 'unrouted',
+                    kind: 'line',
+                    points: [{ time: 1, value: 1 }],
+                    style: { color: '#fff', width: 1, lineStyle: 'solid' },
+                },
+            ],
+            fills: [],
+            backgrounds: [],
+            priceLines: [],
+            inputs: [],
+            inputValues: {},
         };
     }
 }
@@ -1458,7 +1747,10 @@ describe('EngineOrchestrator — loading placeholder + legend status', () => {
 
         // The pane listing carries the compact name alongside the full title, so the object
         // tree can label the row the way the legend chip does.
-        const entry = chart.panes.list().flatMap((p) => p.indicators).find((i) => i.id === ind.id);
+        const entry = chart.panes
+            .list()
+            .flatMap((p) => p.indicators)
+            .find((i) => i.id === ind.id);
         expect(entry).toMatchObject({ title: 'Mock', shorttitle: 'MK' });
     });
 
@@ -1555,18 +1847,38 @@ function emptyRunModel(id: string): IndicatorModel {
  *  pushes live bars by hand afterwards. */
 class EmptyThenLiveFeed implements MarketDataFeed {
     push: ((bar: OHLCV) => void) | null = null;
-    load(): Promise<OHLCV[]> { return Promise.resolve([]); }
+    load(): Promise<OHLCV[]> {
+        return Promise.resolve([]);
+    }
     subscribe(_cfg: unknown, onBar: (bar: OHLCV) => void): Unsubscribe {
         this.push = onBar;
-        return () => { this.push = null; };
+        return () => {
+            this.push = null;
+        };
     }
 }
 
 function realOverlayModel(id: string, overlay: boolean, title = 'My Overlay'): IndicatorModel {
     return {
-        id, title, overlay, paneHint: overlay ? 'price' : 'new',
-        series: [{ id: `${id}:line:out#0`, title: 'Out', paneId: 'unrouted', kind: 'line', points: [{ time: 1_700_000_000_000, value: 1 }], style: { color: '#fff', width: 1, lineStyle: 'solid' } }],
-        fills: [], backgrounds: [], priceLines: [], inputs: [], inputValues: {},
+        id,
+        title,
+        overlay,
+        paneHint: overlay ? 'price' : 'new',
+        series: [
+            {
+                id: `${id}:line:out#0`,
+                title: 'Out',
+                paneId: 'unrouted',
+                kind: 'line',
+                points: [{ time: 1_700_000_000_000, value: 1 }],
+                style: { color: '#fff', width: 1, lineStyle: 'solid' },
+            },
+        ],
+        fills: [],
+        backgrounds: [],
+        priceLines: [],
+        inputs: [],
+        inputValues: {},
     };
 }
 
@@ -1576,7 +1888,11 @@ describe('EngineOrchestrator — a no-output first model never finalizes routing
         const engine = new HandDrivenEngine();
         // The chart's own initial load resolved EMPTY — the only window where a run can
         // produce nothing because the script never executed.
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [engine], dataFeed: new EmptyThenLiveFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer, engines: [engine], dataFeed: new EmptyThenLiveFeed() },
+        );
         const added: string[] = [];
         chart.on('indicator:added', (e) => added.push(e.id));
 
@@ -1640,7 +1956,12 @@ describe('EngineOrchestrator — a no-output first model never finalizes routing
         expect(added).toEqual([ind.id]);
         // The indicator lives on its study pane only — no price-pane residue.
         expect(chart.panes.list().find((p) => p.id === 'price')?.indicators).toHaveLength(0);
-        expect(chart.panes.list().find((p) => p.id === `pane-${ind.id}`)?.indicators.map((i) => i.id)).toEqual([ind.id]);
+        expect(
+            chart.panes
+                .list()
+                .find((p) => p.id === `pane-${ind.id}`)
+                ?.indicators.map((i) => i.id),
+        ).toEqual([ind.id]);
     });
 
     it('an output-free run over REAL bars still completes the load: spinner stops, indicator announced', async () => {
@@ -1882,9 +2203,7 @@ describe('EngineOrchestrator — built-in volume native indicators', () => {
         expect(model!.shorttitle).toBe('VRVP');
         expect(model!.series).toHaveLength(0);
         expect(model!.paneId).toBe('price');
-        expect(renderer.vpvrPushes).toEqual([
-            { rows: 24, widthFrac: 0.3, upColor: ACCENT, downColor: BEARISH, showPoc: true, valueAreaFrac: 0.7 },
-        ]);
+        expect(renderer.vpvrPushes).toEqual([{ rows: 24, widthFrac: 0.3, upColor: ACCENT, downColor: BEARISH, showPoc: true, valueAreaFrac: 0.7 }]);
         expect(chart.inspect().indicators.some((s) => s.nativeType === 'vpvr')).toBe(true);
     });
 
@@ -1953,10 +2272,18 @@ describe('EngineOrchestrator — chart-type SDK (registerChartType)', () => {
                     h.pushData(['payload']);
                     h.pushPending([[1, 2]]);
                 },
-                suspend() { calls.push('suspend'); },
-                resume() { calls.push('resume'); },
-                stop() { calls.push('stop'); },
-                onViewport(r) { calls.push(`viewport:${r.from}`); },
+                suspend() {
+                    calls.push('suspend');
+                },
+                resume() {
+                    calls.push('resume');
+                },
+                stop() {
+                    calls.push('stop');
+                },
+                onViewport(r) {
+                    calls.push(`viewport:${r.from}`);
+                },
             }),
         });
         const renderer = new FakeRenderer();
@@ -1991,7 +2318,17 @@ describe('EngineOrchestrator — chart-type SDK (registerChartType)', () => {
 
     it('a chart CONSTRUCTED in an engine style starts the engine once ready', async () => {
         const calls: string[] = [];
-        registerChartType({ id: 'doubled', dataEngine: () => ({ start: () => { calls.push('start'); }, suspend() {}, resume() {}, stop() {} }) });
+        registerChartType({
+            id: 'doubled',
+            dataEngine: () => ({
+                start: () => {
+                    calls.push('start');
+                },
+                suspend() {},
+                resume() {},
+                stop() {},
+            }),
+        });
         const renderer = new FakeRenderer();
         renderer.priceStyleFeature = 'doubled';
         const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [], dataFeed: new MockDataFeed() });
@@ -2076,7 +2413,11 @@ describe('handle.context — positive proof the capability is wired end to end',
 
     it('resolves a snapshot through handle.context and fires context:changed', async () => {
         const renderer = new FakeRenderer();
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [new ContextEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer, engines: [new ContextEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const changed: string[] = [];
         chart.on('context:changed', ({ id }) => changed.push(id));
@@ -2094,7 +2435,11 @@ describe('handle.context — positive proof the capability is wired end to end',
 
     it('resolves null (not a hang, not a throw) on an engine without the capability', async () => {
         const renderer = new FakeRenderer();
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [new MockEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer, engines: [new MockEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const handle = chart.addIndicator('plot(close)');
         await flush();
@@ -2226,7 +2571,11 @@ class RunEngine extends MockEngine {
 
 describe('script:run — the run carries the data, not a signal to go fetch it', () => {
     it('the first run reports the declared title, its plots, and cause "history"', async () => {
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const runs: ScriptRun[] = [];
         chart.on('script:run', (run) => runs.push(run));
@@ -2249,7 +2598,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
 
     it('costs nothing when nobody listens — no context pull without a subscriber', async () => {
         const engine = new RunEngine();
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [engine], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [engine], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         chart.addIndicator('plot(close)');
         await flush();
@@ -2264,7 +2617,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
 
     it('the unbounded parts stay off the event: trades() is a separate, explicit pull', async () => {
         const engine = new RunEngine();
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [engine], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [engine], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const runs: ScriptRun[] = [];
         chart.on('script:run', (run) => runs.push(run));
@@ -2286,7 +2643,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
     });
 
     it('attributes an input edit to "inputs" and a market switch to "market"', async () => {
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const causes: string[] = [];
         chart.on('script:run', (run) => causes.push(run.cause));
@@ -2308,7 +2669,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
     it('a new bar is "bar" and is never throttled away; forming-bar ticks collapse', async () => {
         const feed = new GapFeed(50);
         const engine = new RunEngine();
-        const chart = new Vela({} as unknown as HTMLElement, { live: true, volume: false }, { renderer: new FakeRenderer(), engines: [engine], dataFeed: feed });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: true, volume: false },
+            { renderer: new FakeRenderer(), engines: [engine], dataFeed: feed },
+        );
         await chart.ready();
         const runs: ScriptRun[] = [];
         chart.on('script:run', (run) => runs.push(run));
@@ -2337,7 +2702,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
 
     it('never fires for a native indicator — there is no script to run', async () => {
         registerNativeIndicator(testNativeDescriptor);
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const runs: ScriptRun[] = [];
         chart.on('script:run', (run) => runs.push(run));
@@ -2351,7 +2720,11 @@ describe('script:run — the run carries the data, not a signal to go fetch it',
 
 describe('chart.runScript — execute and receive the run', () => {
     it('resolves the FIRST run, then follows later ones through onUpdate', async () => {
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [new RunEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const result = await chart.runScript('plot(close)');
 
@@ -2378,7 +2751,11 @@ describe('chart.runScript — execute and receive the run', () => {
                 return Promise.reject(new Error('compile blew up'));
             }
         }
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer: new FakeRenderer(), engines: [new FailingEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer: new FakeRenderer(), engines: [new FailingEngine()], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         const result = await chart.runScript('bad(');
         expect(result.ok).toBe(false);
@@ -2495,38 +2872,171 @@ class ForcedOverlayEngine extends MockEngine {
         const bars = req.getBars?.() ?? req.bars;
         const points = bars.map((b) => ({ time: b.time, value: b.close }));
         const line = (name: string, overlay: boolean): DrawingLine => ({
-            id: `${id}:line-drawing:${name}`, paneId: 'unrouted', xloc: 'bar_time',
-            x1: bars[0]!.time, y1: 100, x2: bars[1]!.time, y2: 101, extend: 'none',
-            invisible: false, width: 1, style: 'solid', arrowLeft: false, arrowRight: false, overlay,
+            id: `${id}:line-drawing:${name}`,
+            paneId: 'unrouted',
+            xloc: 'bar_time',
+            x1: bars[0]!.time,
+            y1: 100,
+            x2: bars[1]!.time,
+            y2: 101,
+            extend: 'none',
+            invisible: false,
+            width: 1,
+            style: 'solid',
+            arrowLeft: false,
+            arrowRight: false,
+            overlay,
         });
         handlers.onModel({
-            id, title: 'Mock', overlay: false, paneHint: 'new',
+            id,
+            title: 'Mock',
+            overlay: false,
+            paneHint: 'new',
             series: [
                 { id: `${id}:line:own#0`, title: 'own', paneId: 'unrouted', kind: 'line', points, style: { color: '#fff', width: 1, lineStyle: 'solid' } },
-                { id: `${id}:line:forced#0`, title: 'forced', paneId: 'unrouted', kind: 'line', points, overlay: true, style: { color: '#0f0', width: 1, lineStyle: 'solid' } },
+                {
+                    id: `${id}:line:forced#0`,
+                    title: 'forced',
+                    paneId: 'unrouted',
+                    kind: 'line',
+                    points,
+                    overlay: true,
+                    style: { color: '#0f0', width: 1, lineStyle: 'solid' },
+                },
             ],
             fills: [],
             backgrounds: [{ id: `${id}:bg#0`, paneId: 'unrouted', from: bars[0]!.time, to: bars[1]!.time, color: '#123456', overlay: true }],
             priceLines: [],
             lines: [line('own', false), line('forced', true)],
             boxes: [
-                { id: `${id}:box:own`, paneId: 'unrouted', xloc: 'bar_time', left: bars[0]!.time, top: 105, right: bars[1]!.time, bottom: 95, extend: 'none', borderWidth: 1, borderStyle: 'solid', textSize: 'auto', hAlign: 'center', vAlign: 'center', wrap: false, fontFamily: 'default', bold: false, italic: false, overlay: false },
-                { id: `${id}:box:forced`, paneId: 'unrouted', xloc: 'bar_time', left: bars[0]!.time, top: 105, right: bars[1]!.time, bottom: 95, extend: 'none', borderWidth: 1, borderStyle: 'solid', textSize: 'auto', hAlign: 'center', vAlign: 'center', wrap: false, fontFamily: 'default', bold: false, italic: false, overlay: true },
+                {
+                    id: `${id}:box:own`,
+                    paneId: 'unrouted',
+                    xloc: 'bar_time',
+                    left: bars[0]!.time,
+                    top: 105,
+                    right: bars[1]!.time,
+                    bottom: 95,
+                    extend: 'none',
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    textSize: 'auto',
+                    hAlign: 'center',
+                    vAlign: 'center',
+                    wrap: false,
+                    fontFamily: 'default',
+                    bold: false,
+                    italic: false,
+                    overlay: false,
+                },
+                {
+                    id: `${id}:box:forced`,
+                    paneId: 'unrouted',
+                    xloc: 'bar_time',
+                    left: bars[0]!.time,
+                    top: 105,
+                    right: bars[1]!.time,
+                    bottom: 95,
+                    extend: 'none',
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    textSize: 'auto',
+                    hAlign: 'center',
+                    vAlign: 'center',
+                    wrap: false,
+                    fontFamily: 'default',
+                    bold: false,
+                    italic: false,
+                    overlay: true,
+                },
             ],
             labels: [
-                { id: `${id}:label:own`, paneId: 'unrouted', xloc: 'bar_time', x: bars[0]!.time, y: 100, yloc: 'price', style: 'label_down', size: 'normal', textAlign: 'center', fontFamily: 'default', overlay: false },
-                { id: `${id}:label:forced`, paneId: 'unrouted', xloc: 'bar_time', x: bars[0]!.time, y: 100, yloc: 'price', style: 'label_down', size: 'normal', textAlign: 'center', fontFamily: 'default', overlay: true },
+                {
+                    id: `${id}:label:own`,
+                    paneId: 'unrouted',
+                    xloc: 'bar_time',
+                    x: bars[0]!.time,
+                    y: 100,
+                    yloc: 'price',
+                    style: 'label_down',
+                    size: 'normal',
+                    textAlign: 'center',
+                    fontFamily: 'default',
+                    overlay: false,
+                },
+                {
+                    id: `${id}:label:forced`,
+                    paneId: 'unrouted',
+                    xloc: 'bar_time',
+                    x: bars[0]!.time,
+                    y: 100,
+                    yloc: 'price',
+                    style: 'label_down',
+                    size: 'normal',
+                    textAlign: 'center',
+                    fontFamily: 'default',
+                    overlay: true,
+                },
             ],
             polylines: [
-                { id: `${id}:poly:own`, paneId: 'unrouted', points: [{ xloc: 'bar_time', x: bars[0]!.time, price: 100 }, { xloc: 'bar_time', x: bars[1]!.time, price: 101 }], curved: false, closed: false, lineWidth: 1, lineStyle: 'solid', arrowLeft: false, arrowRight: false, overlay: false },
-                { id: `${id}:poly:forced`, paneId: 'unrouted', points: [{ xloc: 'bar_time', x: bars[0]!.time, price: 100 }, { xloc: 'bar_time', x: bars[1]!.time, price: 101 }], curved: false, closed: false, lineWidth: 1, lineStyle: 'solid', arrowLeft: false, arrowRight: false, overlay: true },
+                {
+                    id: `${id}:poly:own`,
+                    paneId: 'unrouted',
+                    points: [
+                        { xloc: 'bar_time', x: bars[0]!.time, price: 100 },
+                        { xloc: 'bar_time', x: bars[1]!.time, price: 101 },
+                    ],
+                    curved: false,
+                    closed: false,
+                    lineWidth: 1,
+                    lineStyle: 'solid',
+                    arrowLeft: false,
+                    arrowRight: false,
+                    overlay: false,
+                },
+                {
+                    id: `${id}:poly:forced`,
+                    paneId: 'unrouted',
+                    points: [
+                        { xloc: 'bar_time', x: bars[0]!.time, price: 100 },
+                        { xloc: 'bar_time', x: bars[1]!.time, price: 101 },
+                    ],
+                    curved: false,
+                    closed: false,
+                    lineWidth: 1,
+                    lineStyle: 'solid',
+                    arrowLeft: false,
+                    arrowRight: false,
+                    overlay: true,
+                },
             ],
             linefills: [
                 { id: `${id}:lf:own`, paneId: 'unrouted', line1: line('lf-own-a', false), line2: line('lf-own-b', false), color: '#123456', overlay: false },
-                { id: `${id}:lf:forced`, paneId: 'unrouted', line1: line('lf-forced-a', true), line2: line('lf-forced-b', true), color: '#654321', overlay: true },
+                {
+                    id: `${id}:lf:forced`,
+                    paneId: 'unrouted',
+                    line1: line('lf-forced-a', true),
+                    line2: line('lf-forced-b', true),
+                    color: '#654321',
+                    overlay: true,
+                },
             ],
-            tables: [{ id: `${id}:tb#0`, paneId: 'unrouted', position: 'top_right', columns: 1, rows: 1, frameWidth: 0, borderWidth: 0, cells: [[null]], merges: [], overlay: true }],
-            inputs: [], inputValues: {},
+            tables: [
+                {
+                    id: `${id}:tb#0`,
+                    paneId: 'unrouted',
+                    position: 'top_right',
+                    columns: 1,
+                    rows: 1,
+                    frameWidth: 0,
+                    borderWidth: 0,
+                    cells: [[null]],
+                    merges: [],
+                    overlay: true,
+                },
+            ],
+            inputs: [],
+            inputValues: {},
         });
         handlers.onDone?.();
         return { stop: () => {}, update: () => {}, setVisibleRange: () => {}, notifyBars: () => {} };
@@ -2643,7 +3153,11 @@ describe('EngineOrchestrator — declaration props', () => {
 describe('EngineOrchestrator — force_overlay routing', () => {
     it('stamps force_overlay items with the price pane while own items keep the study pane', async () => {
         const renderer = new FakeRenderer();
-        const chart = new Vela({} as unknown as HTMLElement, { live: false, volume: false }, { renderer, engines: [new ForcedOverlayEngine()], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: false, volume: false },
+            { renderer, engines: [new ForcedOverlayEngine()], dataFeed: new MockDataFeed() },
+        );
         const ind = chart.addIndicator('//@version=5\nindicator("Study")\nplot(close)');
         await chart.ready();
         await flush();
@@ -2740,7 +3254,11 @@ describe('handle.updateCode — the same indicator runs new code', () => {
     async function makeChart(opts: { live?: boolean } = {}) {
         const renderer = new FakeRenderer();
         const engine = new MockEngine();
-        const chart = new Vela({} as unknown as HTMLElement, { live: opts.live ?? false, volume: false }, { renderer, engines: [engine], dataFeed: new MockDataFeed() });
+        const chart = new Vela(
+            {} as unknown as HTMLElement,
+            { live: opts.live ?? false, volume: false },
+            { renderer, engines: [engine], dataFeed: new MockDataFeed() },
+        );
         await chart.ready();
         await flush();
         return { chart, renderer, engine };

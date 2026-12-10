@@ -2,6 +2,23 @@
 
 All notable changes to Vela, newest first.
 
+## [Unreleased]
+
+### Added
+
+- **Wave Trend indicator.** The built-in Wave Trend study is available in its own pane
+  with configurable channel and average lengths, reference levels, and colors.
+- **Drawing scale control.** Indicators can keep distant levels on the chart without
+  stretching the automatic price scale by setting `drawingAutoscale: false` on their
+  model. Drawings retain their price coordinates and appear when the view reaches them.
+
+### Changed
+
+- **Chart settings persist.** Changes made to chart settings are now saved with the
+  workspace and restored when you reopen it.
+- **Faster chart redraws and hover readouts.** The chart reuses candle colors across
+  redraws and refreshes the status line and indicator legend when their displayed data changes.
+
 ## [0.8.0]
 
 ### Added

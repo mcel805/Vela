@@ -93,10 +93,18 @@ export class ChromeRenderer {
      * own (non-overlay) drawings, plus force_overlay drawings when it's the price pane.
      * Requires `prepare()` to have wired the resolvers for this frame.
      */
-    paneDrawingsRange(ownModels: IndicatorModel[], scene: SceneGraph, isPricePane: boolean, vr: { from: number; to: number }): { min: number; max: number } | null {
+    paneDrawingsRange(
+        ownModels: IndicatorModel[],
+        scene: SceneGraph,
+        isPricePane: boolean,
+        vr: { from: number; to: number },
+    ): { min: number; max: number } | null {
         let dr: { min: number; max: number } | null = null;
-        for (const m of ownModels) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, false), vr, scene.offsetOf(m.id)));
-        if (isPricePane) for (const m of scene.indicators.values()) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, true), vr, scene.offsetOf(m.id)));
+        for (const m of ownModels)
+            if (m.drawingAutoscale !== false) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, false), vr, scene.offsetOf(m.id)));
+        if (isPricePane)
+            for (const m of scene.indicators.values())
+                if (m.drawingAutoscale !== false) dr = unionRange(dr, this.drawingsRange(modelDrawingSet(m, true), vr, scene.offsetOf(m.id)));
         return dr;
     }
 
@@ -254,7 +262,14 @@ export class ChromeRenderer {
     }
 
     // ── axes ──
-    private drawPriceAxes(ctx: CanvasRenderingContext2D, scene: SceneGraph, coords: CoordinateSystem, theme: VelaTheme, dataW: number, panes: PaneNode[]): void {
+    private drawPriceAxes(
+        ctx: CanvasRenderingContext2D,
+        scene: SceneGraph,
+        coords: CoordinateSystem,
+        theme: VelaTheme,
+        dataW: number,
+        panes: PaneNode[],
+    ): void {
         ctx.strokeStyle = scene.style.borderColor ?? theme.borderColor;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -340,7 +355,14 @@ export class ChromeRenderer {
      * price level with centered text. The countdown repaints on the renderer's second pulse
      * and disappears once the bar has closed, until the next bar arrives.
      */
-    private drawPriceLineAndCountdown(ctx: CanvasRenderingContext2D, scene: SceneGraph, coords: CoordinateSystem, theme: VelaTheme, dataW: number, pricePane: PaneNode | null): void {
+    private drawPriceLineAndCountdown(
+        ctx: CanvasRenderingContext2D,
+        scene: SceneGraph,
+        coords: CoordinateSystem,
+        theme: VelaTheme,
+        dataW: number,
+        pricePane: PaneNode | null,
+    ): void {
         const n = scene.bars.length;
         // A hidden price series takes its current-price line/label/countdown down with it —
         // as does a hidden price PANE (collapsed, or zero-height while a study pane is maximized).
@@ -428,7 +450,15 @@ export class ChromeRenderer {
         }
     }
 
-    private drawTimeAxis(ctx: CanvasRenderingContext2D, scene: SceneGraph, coords: CoordinateSystem, theme: VelaTheme, dataW: number, dataH: number, fullH: number): void {
+    private drawTimeAxis(
+        ctx: CanvasRenderingContext2D,
+        scene: SceneGraph,
+        coords: CoordinateSystem,
+        theme: VelaTheme,
+        dataW: number,
+        dataH: number,
+        fullH: number,
+    ): void {
         ctx.strokeStyle = scene.style.borderColor ?? theme.borderColor;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -468,7 +498,6 @@ export class ChromeRenderer {
     }
 }
 
-
 function unionRange(a: { min: number; max: number } | null, b: { min: number; max: number } | null): { min: number; max: number } | null {
     if (!a) return b;
     if (!b) return a;
@@ -480,5 +509,3 @@ function setDash(ctx: CanvasRenderingContext2D, style: LineStyle): void {
     else if (style === 'dotted') ctx.setLineDash([2, 3]);
     else ctx.setLineDash([]);
 }
-
-
