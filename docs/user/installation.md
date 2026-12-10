@@ -48,9 +48,10 @@ Vela™ is built around swappable **layers**. The core is small; you opt into th
 
 - **Candles work with zero extra setup.** The native renderer is the default: WebGL2
   with a canvas2d fallback.
-- **Indicators are opt-in.** They require a scripting engine (a separate package you
-  install) **and** that engine registered on the chart. See
-  [Scripting engines](./scripting-engines.md) and [quickstart.md](./quickstart.md).
+- **Scripted indicators are opt-in.** They require a scripting engine (a separate package
+  you install) **and** that engine registered on the chart. Built-in native indicators,
+  such as Wave Trend, run without a scripting engine. See [Scripting engines](./scripting-engines.md),
+  [the API reference](./api-reference.md), and [quickstart.md](./quickstart.md).
 
 ## Recommended first run
 

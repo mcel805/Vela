@@ -35,7 +35,9 @@ The engine registry is keyed by **language**, and a few rules govern it:
 - **Keyed by language.** Each registration associates an engine with a language id; indicators select an engine by their language.
 - **Last-wins, for future indicators only.** Re-registering a language replaces the engine for that language, but only **indicators created afterward** use the new engine. Already-running indicators keep the engine they were created with.
 - **Default-language resolution chain.** When an indicator does not pin a language explicitly, the core resolves one through a defined chain rather than guessing arbitrarily.
-- **No default engine.** Nothing is registered out of the box. A bare chart is candles-only, and asking for an indicator with no engine registered for its language throws an **actionable error** rather than failing silently.
+- **No default engine.** Nothing is registered out of the box. A bare chart has candles
+  and built-in native indicators; asking for a scripted indicator with no engine
+  registered for its language throws an **actionable error** rather than failing silently.
 
 ## Capability honesty as an invariant
 

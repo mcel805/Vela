@@ -69,9 +69,13 @@ A freshly constructed chart is never empty of capability — but it is deliberat
 
 - **A renderer is always present.** Without one there would be nothing to look at, so the composition root wires a default.
 - **A data feed is always present.** Without one there would be no bars, so the composition root wires a default.
-- **There is deliberately NO default scripting engine.** A bare chart is **candles-only**. Scripting is opt-in.
+- **There is deliberately NO default scripting engine.** A bare chart has candles and
+  built-in native indicators; scripting is opt-in.
 
-The absence of a default engine is a design decision, not an oversight. Indicator execution is heavy and language-specific, so the core refuses to assume one for you. If you call for an indicator and no engine has been registered for its language, the core throws an **actionable error** rather than guessing. You decide which engine(s) to bring.
+The absence of a default engine is a design decision, not an oversight. Script execution is
+heavy and language-specific, so the core refuses to assume one for you. If you call for a
+scripted indicator and no engine has been registered for its language, the core throws an
+**actionable error** rather than guessing. You decide which engine(s) to bring.
 
 The bundled defaults are all **swappable defaults**, never load-bearing assumptions:
 

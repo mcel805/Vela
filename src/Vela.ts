@@ -54,10 +54,10 @@ export interface VelaDeps {
 /**
  * The public, imperative chart. Composition root: wires the built-in native
  * renderer (the default) + provider data feed and delegates orchestration.
- * Optional renderers (e.g. lightweight-charts) are passed in as a class via
+ * Optional renderers are passed in as a class via
  * `options.renderer` and instantiated here, so this module imports only the
  * built-in native renderer. Scripting engines are opt-in — register one with
- * `registerEngine` (no engine ⇒ candles only).
+ * `registerEngine` (no engine ⇒ candles, drawings, and native indicators only).
  */
 export class Vela {
     private readonly orchestrator: EngineOrchestrator;

@@ -213,7 +213,9 @@ Ground rules for the package itself:
 
 ## Registering and selecting engines
 
-There is **no default engine**. A bare chart shows candles only; running an indicator with no engine throws an explicit, actionable error telling you to register one.
+There is **no default engine**. A bare chart shows candles and built-in native indicators;
+running a scripted indicator with no engine throws an explicit, actionable error telling you
+to register one.
 
 Register engines by **language id**, four ways:
 
@@ -233,7 +235,7 @@ Selection happens **per indicator**, and the core resolves it in just two steps:
 
 The key thing to internalize: **`defaultLanguage` is fixed at construction.** It is not recomputed as you register engines. The core seeds it once when the chart is built — to the first engine you pass in the construction dependency object (falling back to `'pine'` if you pass none) — and it does not change afterward.
 
-That has a real consequence: if you register an engine **only** through `registerEngine` after construction and never set `defaultLanguage`, the default still points at whatever it was seeded to. A no-language `addIndicator` will then resolve to that seeded language — and if nothing is registered under it, you get the actionable error, not silent candles-only behavior.
+That has a real consequence: if you register an engine **only** through `registerEngine` after construction and never set `defaultLanguage`, the default still points at whatever it was seeded to. A no-language `addIndicator` will then resolve to that seeded language — and if nothing is registered under it, you get the actionable error, not a silent failure.
 
 So, to make a language the default, do one of:
 

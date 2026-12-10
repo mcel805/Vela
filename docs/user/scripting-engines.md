@@ -122,5 +122,5 @@ one sitting — the one the Vela™ playground itself runs.
 - [Adding an engine](../contributing/adding-an-engine.md) — the port, in full.
 - [The plugin SDK](../contributing/plugin-sdk.md) — `registerDefaultEngine` and the model
   vocabulary engines build with.
-- [Native indicators](./api-reference.md) — core-computed indicators (volume, VPVR) that
-  need no engine at all.
+- [Native indicators](./api-reference.md) — core-computed indicators that need no engine
+  at all, including Wave Trend.

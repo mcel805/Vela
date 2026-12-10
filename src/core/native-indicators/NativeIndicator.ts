@@ -170,7 +170,7 @@ export function nativeInstanceChannel(type: string, instanceId: string): string 
     return `${type}#${instanceId}`;
 }
 
-/** Process-wide catalog of native-indicator types. Built-ins (volume, VPVR) register via the composition root. */
+/** Process-wide catalog of native-indicator types. Built-ins register through the composition root. */
 const REGISTRY = new Map<string, NativeIndicatorDescriptor>();
 
 /** Register a native-indicator type so `chart.addNativeIndicator(type)` can create it. */
