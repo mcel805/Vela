@@ -46,7 +46,7 @@ The core sits in the middle and talks only to the ports. The layers sit on the o
 
 Every layer speaks the same language across its port: the **neutral model**. It describes everything the system passes around — bars, series, pane overlays, drawings, inputs, and the update patches that keep them current — in terms that belong to no particular backend.
 
-The neutral model is the *only* thing allowed to cross a port boundary. A data provider hands the core neutral bars. A scripting engine emits a neutral indicator model. A renderer receives neutral instructions to mount and patch. None of them leak their own internal types outward.
+The neutral model is the _only_ thing allowed to cross a port boundary. A data provider hands the core neutral bars. A scripting engine emits a neutral indicator model. A renderer receives neutral instructions to mount and patch. None of them leak their own internal types outward.
 
 That opacity is the whole point. It is what lets you swap a renderer without touching an engine, or add a data provider without teaching the renderer anything new. The neutral model is the contract; the ports are where it is spoken.
 
@@ -56,12 +56,12 @@ Time is part of this shared language: it is canonical epoch **milliseconds** eve
 
 The core is not a thin pass-through. It owns two things outright:
 
-- **The canonical bar array.** The core is the single loader and streamer of primary price data. It asks the feed for history, stores the result, and is the source of truth for "what are the bars." Engines are *fed* bars; they never fetch primary data themselves.
+- **The canonical bar array.** The core is the single loader and streamer of primary price data. It asks the feed for history, stores the result, and is the source of truth for "what are the bars." Engines are _fed_ bars; they never fetch primary data themselves.
 - **The orchestration loop.** Loading, painting, selecting an engine per indicator, routing output to the right pane, stamping stable identities, and pushing updates on every tick — all of that is core responsibility. The layers do focused work; the core decides when and in what order.
 
 This single ownership is why the layers can stay narrow. They don't coordinate with each other; the core coordinates them.
 
-The same principle extends to **interactive drawings** — the tools a *user* draws on the chart, distinct from the lines/boxes a scripting engine *emits*. The core owns that model too (the store, undo/redo history, clipboard), and reaches the renderer through a second, drawings-specific port; only JSON crosses, anchors stay in time + price, and a renderer that can't paint them still lets the model serialize and round-trip. See [ADR 0005 — Core owns user drawings](./adr/0005-core-owns-user-drawings.md) and the [drawing-tools guide](../user/drawing-tools.md).
+The same principle extends to **interactive drawings** — the tools a _user_ draws on the chart, distinct from the lines/boxes a scripting engine _emits_. The core owns that model too (the store, undo/redo history, clipboard), and reaches the renderer through a second, drawings-specific port; only JSON crosses, anchors stay in time + price, and a renderer that can't paint them still lets the model serialize and round-trip. See [ADR 0005 — Core owns user drawings](./adr/0005-core-owns-user-drawings.md) and the [drawing-tools guide](../user/drawing-tools.md).
 
 ## Defaults vs opt-in
 
@@ -95,7 +95,7 @@ Every extension point follows the same shape: implement the port, declare honest
 - **Add an engine** → implement the engine port → register it by language.
 - **Add a data provider** → implement the feed port → inject it.
 
-The details differ slightly per layer (engines are selected per-indicator by language; renderer and feed are injected directly), but the mental model is identical: *one port, one honest capability declaration, one injection point.* See [modules.md](modules.md) for each contract in depth and [data-flow.md](data-flow.md) for how a request travels through them.
+The details differ slightly per layer (engines are selected per-indicator by language; renderer and feed are injected directly), but the mental model is identical: _one port, one honest capability declaration, one injection point._ See [modules.md](modules.md) for each contract in depth and [data-flow.md](data-flow.md) for how a request travels through them.
 
 ## Capability negotiation
 

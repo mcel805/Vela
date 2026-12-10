@@ -46,7 +46,7 @@ the price axis. Series keep their existing scale participation.
 
 ## Single ownership of data
 
-The core is the **sole** loader and streamer of primary price data. Engines do not fetch the bars they run on — they are *fed* a snapshot. The renderer does not fetch bars either — it is told what to paint. This single ownership is what makes the rest of the flow predictable.
+The core is the **sole** loader and streamer of primary price data. Engines do not fetch the bars they run on — they are _fed_ a snapshot. The renderer does not fetch bars either — it is told what to paint. This single ownership is what makes the rest of the flow predictable.
 
 When a script needs **secondary** data (another symbol or timeframe), it does not reach for the network. It goes through the core-supplied, cache-backed **`fetchSeries` gateway**. This gateway performs **no timeframe aggregation** — timeframes are kept separate, and a request for a given timeframe returns that timeframe's bars. The gateway is the one sanctioned door for secondary series, so the core stays in control of all data movement.
 
@@ -54,32 +54,32 @@ When a script needs **secondary** data (another symbol or timeframe), it does no
 
 When the core stamps identities onto a model, it uses **content-addressed, stable ids** — derived from the element's identity in the script, not from a transpile counter. The same source produces the same ids on every run.
 
-That stability is what makes efficient live updates possible. When a tick arrives, the engine re-emits a model whose elements carry the *same* ids as before, so the core can tell the renderer to **patch the exact existing series or drawing in place** rather than tear down and rebuild it.
+That stability is what makes efficient live updates possible. When a tick arrives, the engine re-emits a model whose elements carry the _same_ ids as before, so the core can tell the renderer to **patch the exact existing series or drawing in place** rather than tear down and rebuild it.
 
 ## Live and re-run pathways through the same model
 
-Updates do not use a separate channel — they flow through the **same neutral model** as the first run. What differs is *how* the renderer applies the new model, and that choice is driven by the model itself, not by which event triggered it:
+Updates do not use a separate channel — they flow through the **same neutral model** as the first run. What differs is _how_ the renderer applies the new model, and that choice is driven by the model itself, not by which event triggered it:
 
 - **Value patch** — the structure is unchanged, only values moved. The renderer patches in place. This is the common case for ticks and viewport changes.
-- **Structural remount** — the *shape* of the output changed, so the renderer rebuilds the indicator's presentation.
+- **Structural remount** — the _shape_ of the output changed, so the renderer rebuilds the indicator's presentation.
 
 The renderer decides between these two by comparing the new model's shape against the mounted one — patch when the shape is unchanged, remount only when it actually changed. No trigger forces a remount on its own.
 
 Three triggers cause a re-run. The application column below is the **typical** outcome, not a fixed rule:
 
-| Trigger | Why it fires | Typical application |
-| --- | --- | --- |
-| **Input edit** | A changed input *can* restructure the output | Structural remount **only if the output shape changed** — many input edits just move values and stay a value patch |
-| **Viewport change** | Only for viewport-aware scripts | Value patch |
-| **Bar change** | A live tick or a new bar arrived | Value patch |
+| Trigger             | Why it fires                                 | Typical application                                                                                                |
+| ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Input edit**      | A changed input _can_ restructure the output | Structural remount **only if the output shape changed** — many input edits just move values and stay a value patch |
+| **Viewport change** | Only for viewport-aware scripts              | Value patch                                                                                                        |
+| **Bar change**      | A live tick or a new bar arrived             | Value patch                                                                                                        |
 
-In other words, an input edit is the trigger *most likely* to change shape, which is why it is the one associated with remounts — but the renderer still patches in place when the edit leaves the shape intact.
+In other words, an input edit is the trigger _most likely_ to change shape, which is why it is the one associated with remounts — but the renderer still patches in place when the edit leaves the shape intact.
 
 ## Static vs streaming routing
 
 Whether an update takes the **live** path or the **static re-run** path is a **capability-driven routing decision** made by the core, not a mode the script picks.
 
-The core takes the live streaming path only when *all* of these hold:
+The core takes the live streaming path only when _all_ of these hold:
 
 - the chart is live, **and**
 - the script is not viewport-dependent, **and**
@@ -102,4 +102,4 @@ What deliberately survives: panes and indicator records (legend rows, inputs, pa
 
 Scripts in Vela™ are **causal and stateful**: a value at a bar can depend on every bar before it. Because of that, the engine always runs over the **full history**, never just the visible window.
 
-This is why the viewport is not an execution scope. A viewport change changes *what a viewport-aware script computes* (for instance, a calculation that references the visible range), but it never narrows the set of bars the engine runs over. Correctness depends on the engine always seeing the whole causal chain.
+This is why the viewport is not an execution scope. A viewport change changes _what a viewport-aware script computes_ (for instance, a calculation that references the visible range), but it never narrows the set of bars the engine runs over. Correctness depends on the engine always seeing the whole causal chain.

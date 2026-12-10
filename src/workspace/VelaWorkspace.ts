@@ -33,7 +33,16 @@ import { ShortcutsHelp } from '../widget/shortcuts-help';
 import { Toast } from '../widget/toast';
 import { Glider, ZOOM_IN, ZOOM_OUT, PAN_FAST } from '../widget/glide';
 import { toolShortcutHints } from '../widget/tool-shortcuts';
-import { legendActionsProviderFor, legendCalloutsProviderFor, mobilePlacement, statePersistenceHandlers, topbarActionOverride, widgetActions, widgetAttachments, type WidgetActionDescriptor } from '../widget/contributions';
+import {
+    legendActionsProviderFor,
+    legendCalloutsProviderFor,
+    mobilePlacement,
+    statePersistenceHandlers,
+    topbarActionOverride,
+    widgetActions,
+    widgetAttachments,
+    type WidgetActionDescriptor,
+} from '../widget/contributions';
 import { resolveTopbarComposition, topbarHas, TOPBAR_BUILTIN_IDS, type ResolvedTopbarComposition } from '../widget/topbar-composition';
 import { LayoutModeController, type LayoutMode } from '../widget/layout-mode';
 import { MobileBar } from '../widget/mobile-bar';
@@ -213,7 +222,9 @@ export function declaredOrder(cells: Record<string, unknown> | undefined): strin
     const names = Object.keys(cells ?? {});
     for (const n of names) {
         if (/^\d+$/.test(n)) {
-            console.warn(`[vela] workspace cell "${n}" ignored — a purely-numeric name cannot keep its declaration order (JS object key semantics); use e.g. "cell${n}"`);
+            console.warn(
+                `[vela] workspace cell "${n}" ignored — a purely-numeric name cannot keep its declaration order (JS object key semantics); use e.g. "cell${n}"`,
+            );
         }
     }
     return names.filter((n) => !/^\d+$/.test(n));
@@ -441,7 +452,7 @@ export class VelaWorkspace {
         // live, the rest dormant in the pool).
         this.monoLayout = opts.layout === false;
         const optLayout = opts.layout === false || opts.layout === undefined ? '4' : opts.layout;
-        this.def = this.resolveLayout(this.monoLayout ? '1' : (boot?.layout && ensureLayout(boot.layout) ? boot.layout : optLayout));
+        this.def = this.resolveLayout(this.monoLayout ? '1' : boot?.layout && ensureLayout(boot.layout) ? boot.layout : optLayout);
         this.alertCap = Math.max(1, opts.alertCap ?? ALERT_CAP);
         // The topbar composition also gates the matching MOBILE entries (bar stop,
         // drawer rows) and keyboard chords below — one visibility truth for an entry.
@@ -533,28 +544,33 @@ export class VelaWorkspace {
             onPriceStyle: (style) => this.active.setPriceStyle(style),
             // Single-chart mode: no layout block at all — the topbar renders no layout
             // button and no sync switches (see TopbarOptions.layout).
-            layout: this.monoLayout ? undefined : {
-                current: this.def.id,
-                // The picker composes dynamic layouts on its grid canvas; registered
-                // presets the canvas cannot express (bespoke plugin areas) list as rows.
-                shape: () => layoutShape(this.def),
-                presets: () => layouts().filter((l) => layoutShape(l) === null).map((l) => ({ id: l.id, label: l.label })),
-                onSelectGrid: (rows, cols) => this.setLayout(layoutForGrid(rows, cols)),
-                onSelectPreset: (id) => this.setLayout(id),
-                // The SYNC switches reflect the simple all-cells form; flipping one
-                // OVERRIDES a host-set group record with plain on/off (groups stay an
-                // API-only shape).
-                syncs: () => [
-                    { id: 'symbol', label: 'Symbol', checked: this.syncOpts.symbol === true },
-                    { id: 'timeframe', label: 'Interval', checked: this.syncOpts.timeframe === true },
-                    { id: 'crosshair', label: 'Crosshair', checked: this.syncOpts.crosshair === true },
-                    { id: 'style', label: 'Style', checked: this.syncOpts.style === true },
-                ],
-                onToggleSync: (id) => {
-                    const kind = id as SyncKind;
-                    this.sync.set(kind, this.syncOpts[kind] ? false : true);
-                },
-            },
+            layout: this.monoLayout
+                ? undefined
+                : {
+                      current: this.def.id,
+                      // The picker composes dynamic layouts on its grid canvas; registered
+                      // presets the canvas cannot express (bespoke plugin areas) list as rows.
+                      shape: () => layoutShape(this.def),
+                      presets: () =>
+                          layouts()
+                              .filter((l) => layoutShape(l) === null)
+                              .map((l) => ({ id: l.id, label: l.label })),
+                      onSelectGrid: (rows, cols) => this.setLayout(layoutForGrid(rows, cols)),
+                      onSelectPreset: (id) => this.setLayout(id),
+                      // The SYNC switches reflect the simple all-cells form; flipping one
+                      // OVERRIDES a host-set group record with plain on/off (groups stay an
+                      // API-only shape).
+                      syncs: () => [
+                          { id: 'symbol', label: 'Symbol', checked: this.syncOpts.symbol === true },
+                          { id: 'timeframe', label: 'Interval', checked: this.syncOpts.timeframe === true },
+                          { id: 'crosshair', label: 'Crosshair', checked: this.syncOpts.crosshair === true },
+                          { id: 'style', label: 'Style', checked: this.syncOpts.style === true },
+                      ],
+                      onToggleSync: (id) => {
+                          const kind = id as SyncKind;
+                          this.sync.set(kind, this.syncOpts[kind] ? false : true);
+                      },
+                  },
             getContext: () => this.context(),
         });
 
@@ -587,8 +603,22 @@ export class VelaWorkspace {
         });
         this.objectTree = new ObjectTree(main, (sym) => this.feed.symbolIcon(sym));
         this.dataWindow = new DataWindow(main);
-        this.dock.addBuiltIn({ id: 'dataWindow', title: 'Data window', icon: 'datawindow', order: 10, panel: this.dataWindow, onChart: (c) => this.dataWindow.onChart(c) });
-        this.dock.addBuiltIn({ id: 'objects', title: 'Object tree', icon: 'objects', order: 20, panel: this.objectTree, onChart: (c) => this.objectTree.onChart(c) });
+        this.dock.addBuiltIn({
+            id: 'dataWindow',
+            title: 'Data window',
+            icon: 'datawindow',
+            order: 10,
+            panel: this.dataWindow,
+            onChart: (c) => this.dataWindow.onChart(c),
+        });
+        this.dock.addBuiltIn({
+            id: 'objects',
+            title: 'Object tree',
+            icon: 'objects',
+            order: 20,
+            panel: this.objectTree,
+            onChart: (c) => this.objectTree.onChart(c),
+        });
         this.dock.refresh();
         // The dock's own slice of the boot document (open panel, dragged widths, pinned
         // placements) — the sync-storage twin of what `applyState` does for a late document.
@@ -616,9 +646,7 @@ export class VelaWorkspace {
         if (attribution !== false) {
             const background = resolveTheme(opts.theme).background;
             const mark =
-                typeof attribution === 'string' && attribution.trim()
-                    ? createCustomMark(doc, attribution, background)
-                    : createAttributionMark(doc, background);
+                typeof attribution === 'string' && attribution.trim() ? createCustomMark(doc, attribution, background) : createAttributionMark(doc, background);
             Object.assign(mark.style, {
                 left: 'calc(var(--vela-toolbar-gutter, 0px) + 12px)',
                 bottom: `calc(var(--vela-bottom-gutter, ${TIME_AXIS_H}px) + 10px)`,
@@ -853,12 +881,16 @@ export class VelaWorkspace {
             if (!place) continue;
             tiles.push({ source, ...place });
         }
-        return compositeLayoutScreenshot(gridEl.ownerDocument, {
-            width: grid.width,
-            height: grid.height,
-            dpr,
-            gapColor: gapColor || '#000000',
-        }, tiles);
+        return compositeLayoutScreenshot(
+            gridEl.ownerDocument,
+            {
+                width: grid.width,
+                height: grid.height,
+                dpr,
+                gapColor: gapColor || '#000000',
+            },
+            tiles,
+        );
     }
 
     setActiveCell(id: string | null): void {
@@ -1019,10 +1051,10 @@ export class VelaWorkspace {
         const targetDef = this.monoLayout ? this.def : (ensureLayout(st.layout) ?? this.def);
         const liveCount = this.def.cells.length;
         const inPlace =
-            targetDef.id === this.def.id
-            && st.charts.length >= liveCount
-            && this.order.length >= liveCount
-            && this.def.cells.every((_, i) => st.charts[i]!.id === this.order[i] && this.cellsById.has(this.order[i]!));
+            targetDef.id === this.def.id &&
+            st.charts.length >= liveCount &&
+            this.order.length >= liveCount &&
+            this.def.cells.every((_, i) => st.charts[i]!.id === this.order[i] && this.cellsById.has(this.order[i]!));
         if (inPlace) {
             if (st.favorites) {
                 for (const cell of this.cellsById.values()) cell.chart.drawings.setFavorites(this.favs as never[]);
@@ -1192,7 +1224,8 @@ export class VelaWorkspace {
         this.refreshCellControls(); // the maximize gate follows the cell count
         this.topbar.setLayout(next.id);
         const nextActive = activeAfterLayout(this.activeId, this.order.slice(0, next.cells.length));
-        if (nextActive === this.activeId) this.projectActiveCell(); // same slot, maybe a rebuilt cell
+        if (nextActive === this.activeId)
+            this.projectActiveCell(); // same slot, maybe a rebuilt cell
         else this.setActiveCell(nextActive);
         this.refreshRetention();
         this.events.emit('layout:changed', { layout: next.id });
@@ -1674,9 +1707,7 @@ export class VelaWorkspace {
         chart.on('alert', (alert) => {
             // Provenance the way a user reads it — symbol, timeframe, and the indicator
             // that fired — captured at fire time (the cell may switch markets later).
-            const source = [parseSymbol(cell.symbol).ticker || cell.symbol, timeframeLabel(cell.timeframe), alert.indicator]
-                .filter(Boolean)
-                .join(' ');
+            const source = [parseSymbol(cell.symbol).ticker || cell.symbol, timeframeLabel(cell.timeframe), alert.indicator].filter(Boolean).join(' ');
             this.alerts.unshift({ cellId: cell.id, source, title: alert.title ?? 'Alert', message: alert.message, time: alert.time });
             if (this.alerts.length > this.alertCap) this.alerts.pop();
             this.toastHost.show(`${source} — ${alert.title ? alert.title + ' — ' : ''}${alert.message}`, 'info', 4000);
@@ -1929,7 +1960,10 @@ export class VelaWorkspace {
         if (this.drawingSyncBusy || this.destroyed) return;
         const setting = this.syncOpts.drawings;
         if (!setting) return;
-        const doc = this.cellsById.get(originId)?.chart.drawings.all().find((d) => d.id === drawingId);
+        const doc = this.cellsById
+            .get(originId)
+            ?.chart.drawings.all()
+            .find((d) => d.id === drawingId);
         if (!doc) return;
         this.drawingSyncBusy = true;
         try {
@@ -1973,7 +2007,10 @@ export class VelaWorkspace {
         if (!setting) return;
         const group = this.drawingLinks.get(`${originId}\u0000${drawingId}`);
         if (!group) return;
-        const doc = this.cellsById.get(originId)?.chart.drawings.all().find((d) => d.id === drawingId);
+        const doc = this.cellsById
+            .get(originId)
+            ?.chart.drawings.all()
+            .find((d) => d.id === drawingId);
         if (!doc) return;
         this.drawingSyncBusy = true;
         try {
@@ -2191,25 +2228,28 @@ export class VelaWorkspace {
             // non-canvas presets and the sync switches — relocated into the kebab
             // drawer (the topbar is hidden on mobile). Same reads as the topbar block;
             // single-chart mode and a composition without 'layout' omit it here too.
-            layout: this.monoLayout || !has('layout') ? undefined : {
-                shape: () => layoutShape(this.def),
-                presets: () =>
-                    layouts()
-                        .filter((l) => layoutShape(l) === null)
-                        .map((l) => ({ id: l.id, label: l.label, checked: l.id === this.def.id })),
-                onSelectGrid: (rows, cols) => this.setLayout(layoutForGrid(rows, cols)),
-                onSelectPreset: (id) => this.setLayout(id),
-                syncs: () => [
-                    { id: 'symbol', label: 'Symbol', checked: this.syncOpts.symbol === true },
-                    { id: 'timeframe', label: 'Interval', checked: this.syncOpts.timeframe === true },
-                    { id: 'crosshair', label: 'Crosshair', checked: this.syncOpts.crosshair === true },
-                    { id: 'style', label: 'Style', checked: this.syncOpts.style === true },
-                ],
-                onToggleSync: (id) => {
-                    const kind = id as SyncKind;
-                    this.sync.set(kind, this.syncOpts[kind] ? false : true);
-                },
-            },
+            layout:
+                this.monoLayout || !has('layout')
+                    ? undefined
+                    : {
+                          shape: () => layoutShape(this.def),
+                          presets: () =>
+                              layouts()
+                                  .filter((l) => layoutShape(l) === null)
+                                  .map((l) => ({ id: l.id, label: l.label, checked: l.id === this.def.id })),
+                          onSelectGrid: (rows, cols) => this.setLayout(layoutForGrid(rows, cols)),
+                          onSelectPreset: (id) => this.setLayout(id),
+                          syncs: () => [
+                              { id: 'symbol', label: 'Symbol', checked: this.syncOpts.symbol === true },
+                              { id: 'timeframe', label: 'Interval', checked: this.syncOpts.timeframe === true },
+                              { id: 'crosshair', label: 'Crosshair', checked: this.syncOpts.crosshair === true },
+                              { id: 'style', label: 'Style', checked: this.syncOpts.style === true },
+                          ],
+                          onToggleSync: (id) => {
+                              const kind = id as SyncKind;
+                              this.sync.set(kind, this.syncOpts[kind] ? false : true);
+                          },
+                      },
             onOpenChange: (open) => this.trackDialog(open),
         });
         this.moreDrawer.open();
@@ -2300,8 +2340,20 @@ export class VelaWorkspace {
                 run: ov ? () => this.runOverride(ov) : () => this.downloadScreenshot(),
             });
         }
-        this.keymap.register({ id: 'chart.reset-view', keys: 'alt+r', label: 'Reset view (all history)', category: 'Chart', run: () => this.active.chart.setVisibleRangePreset('ALL') });
-        this.keymap.register({ id: 'chart.toggle-log', keys: 'alt+l', label: 'Toggle logarithmic scale', category: 'Chart', run: () => this.active.chart.renderer.set('logScale', !this.active.chart.renderer.get('logScale')) });
+        this.keymap.register({
+            id: 'chart.reset-view',
+            keys: 'alt+r',
+            label: 'Reset view (all history)',
+            category: 'Chart',
+            run: () => this.active.chart.setVisibleRangePreset('ALL'),
+        });
+        this.keymap.register({
+            id: 'chart.toggle-log',
+            keys: 'alt+l',
+            label: 'Toggle logarithmic scale',
+            category: 'Chart',
+            run: () => this.active.chart.renderer.set('logScale', !this.active.chart.renderer.get('logScale')),
+        });
         this.keymap.register({
             id: 'chart.toggle-percent',
             keys: 'alt+p',
@@ -2312,7 +2364,13 @@ export class VelaWorkspace {
                 this.active.chart.renderer.set('scaleMode', mode === 'percent' ? 'price' : 'percent');
             },
         });
-        this.keymap.register({ id: 'drawings.trendline', keys: 'alt+t', label: 'Arm the trend line tool', category: 'Drawings', run: () => this.active.chart.drawings.setTool('trendline') });
+        this.keymap.register({
+            id: 'drawings.trendline',
+            keys: 'alt+t',
+            label: 'Arm the trend line tool',
+            category: 'Drawings',
+            run: () => this.active.chart.drawings.setTool('trendline'),
+        });
         this.keymap.register({
             id: 'drawings.hline-cursor',
             keys: 'alt+h',
@@ -2320,7 +2378,8 @@ export class VelaWorkspace {
             category: 'Drawings',
             run: () => {
                 const c = this.active;
-                if (c.lastCrossTime != null && c.lastCrossPrice != null) c.chart.drawings.add('hline', { anchors: [{ time: c.lastCrossTime, price: c.lastCrossPrice }] });
+                if (c.lastCrossTime != null && c.lastCrossPrice != null)
+                    c.chart.drawings.add('hline', { anchors: [{ time: c.lastCrossTime, price: c.lastCrossPrice }] });
             },
         });
         this.keymap.register({
@@ -2330,23 +2389,48 @@ export class VelaWorkspace {
             category: 'Drawings',
             run: () => {
                 const c = this.active;
-                if (c.lastCrossTime != null && c.lastCrossPrice != null) c.chart.drawings.add('vline', { anchors: [{ time: c.lastCrossTime, price: c.lastCrossPrice }] });
+                if (c.lastCrossTime != null && c.lastCrossPrice != null)
+                    c.chart.drawings.add('vline', { anchors: [{ time: c.lastCrossTime, price: c.lastCrossPrice }] });
             },
         });
         this.keymap.register({ id: 'history.undo', keys: ['mod+z'], label: 'Undo (active chart)', category: 'Edit', run: () => this.active.history.undo() });
-        this.keymap.register({ id: 'history.redo', keys: ['mod+y', 'mod+shift+z'], label: 'Redo (active chart)', category: 'Edit', run: () => this.active.history.redo() });
+        this.keymap.register({
+            id: 'history.redo',
+            keys: ['mod+y', 'mod+shift+z'],
+            label: 'Redo (active chart)',
+            category: 'Edit',
+            run: () => this.active.history.redo(),
+        });
         this.keymap.register({ id: 'view.zoom-in', keys: 'mod+arrowup', label: 'Zoom in', category: 'Chart', run: () => this.glider.zoom(ZOOM_IN) });
         this.keymap.register({ id: 'view.zoom-out', keys: 'mod+arrowdown', label: 'Zoom out', category: 'Chart', run: () => this.glider.zoom(ZOOM_OUT) });
         // Pan keys mirror a drag exactly (same clamp, same easing) — see Vela.panBy.
-        this.keymap.register({ id: 'view.pan-left', keys: 'mod+arrowleft', label: 'Pan toward history', category: 'Chart', run: () => this.active.chart.panBy(-PAN_FAST) });
-        this.keymap.register({ id: 'view.pan-right', keys: 'mod+arrowright', label: 'Pan toward now', category: 'Chart', run: () => this.active.chart.panBy(PAN_FAST) });
+        this.keymap.register({
+            id: 'view.pan-left',
+            keys: 'mod+arrowleft',
+            label: 'Pan toward history',
+            category: 'Chart',
+            run: () => this.active.chart.panBy(-PAN_FAST),
+        });
+        this.keymap.register({
+            id: 'view.pan-right',
+            keys: 'mod+arrowright',
+            label: 'Pan toward now',
+            category: 'Chart',
+            run: () => this.active.chart.panBy(PAN_FAST),
+        });
         // `/` belongs to the indicators SLOT: it opens the built-in picker, or routes
         // to the slot's override — a replaced Indicators surface keeps its shortcut.
         const indOv = this.indicatorsOverride;
         if (indOv && topbarHas(this.topbarComp, 'indicators')) {
             this.keymap.register({ id: 'indicators.open', keys: '/', label: indOv.label, category: 'Indicators', run: () => this.runOverride(indOv) });
         } else if (this.indicatorPicker) {
-            this.keymap.register({ id: 'indicators.open', keys: '/', label: 'Open the indicator picker', category: 'Indicators', run: () => this.indicatorPicker?.open() });
+            this.keymap.register({
+                id: 'indicators.open',
+                keys: '/',
+                label: 'Open the indicator picker',
+                category: 'Indicators',
+                run: () => this.indicatorPicker?.open(),
+            });
         }
         this.keymap.register({
             id: 'help.shortcuts',

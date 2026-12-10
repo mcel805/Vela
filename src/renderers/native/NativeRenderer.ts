@@ -75,10 +75,32 @@ import { MARK_PULSE_MS } from './chrome/marks/paint';
 import type { MarkClickEvent, MarkGroup, TimelineMark } from '../../core/marks/types';
 import { rescaleAround, shiftScale } from './core/manualScale';
 import { resizeSplit, type PaneSplit } from './core/paneResize';
-import { type ChartConfig, CHART_CONFIG_VERSION, factoryResetConfig, mergeConfig, BASELINE_TOP_LINE, BASELINE_BOTTOM_LINE, BASELINE_FILL_ALPHA, BASELINE_FILL_ALPHA_FAR, withAlpha, priceStyleIds, basePaintingOf, candleOverrideFor, effectiveCandlePaint, sanitizeCrosshairOverride } from './core/chartConfig';
+import {
+    type ChartConfig,
+    CHART_CONFIG_VERSION,
+    factoryResetConfig,
+    mergeConfig,
+    BASELINE_TOP_LINE,
+    BASELINE_BOTTOM_LINE,
+    BASELINE_FILL_ALPHA,
+    BASELINE_FILL_ALPHA_FAR,
+    withAlpha,
+    priceStyleIds,
+    basePaintingOf,
+    candleOverrideFor,
+    effectiveCandlePaint,
+    sanitizeCrosshairOverride,
+} from './core/chartConfig';
 import { BackdropRenderer } from './backdrop/BackdropRenderer';
 import { VolumeRenderer, VOLUME_PANE_FILL_FRAC } from './volume/VolumeRenderer';
-import { rendererLayers, foldBaseModulation, type RendererLayerArgs, type RendererLayerDefinition, type RendererLayerInstance, type BasePaintingModulation } from './layers';
+import {
+    rendererLayers,
+    foldBaseModulation,
+    type RendererLayerArgs,
+    type RendererLayerDefinition,
+    type RendererLayerInstance,
+    type BasePaintingModulation,
+} from './layers';
 import { stackLayers } from './core/layerStacking';
 import { applyAttributionMarkTheme, attributionMarkColor, createAttributionMark, createCustomMark } from './chrome/AttributionMark';
 import { rasterizeOverlay } from '../shared/dom-raster';
@@ -393,7 +415,49 @@ export class NativeRenderer implements IChartRenderer {
     }
 
     readonly name = 'native';
-    readonly features: readonly string[] = ['logScale', 'currentPriceLine', 'priceLabel', 'countdown', 'upColor', 'downColor', 'glow', 'animZoom', 'animPan', 'animScroll', 'animAutoscale', 'animLiveBar', 'intro', 'zoomAnchor', 'axisDrag', 'paneResize', 'candleZOrder', 'candleVisible', 'seriesOrder', 'highlights', 'sessionZones', 'gridlines', 'axisLabels', 'scaleMode', 'invertScale', 'paneScales', 'autoScale', 'timezone', 'keyboard', 'historyChords', 'priceStyle', 'priceBaseline', 'baselinePrice', 'settings', 'attribution', 'dialogHost', 'tradeMarkers', 'marks', 'indicatorTitles', 'indicatorValues', 'crosshairOverride'];
+    readonly features: readonly string[] = [
+        'logScale',
+        'currentPriceLine',
+        'priceLabel',
+        'countdown',
+        'upColor',
+        'downColor',
+        'glow',
+        'animZoom',
+        'animPan',
+        'animScroll',
+        'animAutoscale',
+        'animLiveBar',
+        'intro',
+        'zoomAnchor',
+        'axisDrag',
+        'paneResize',
+        'candleZOrder',
+        'candleVisible',
+        'seriesOrder',
+        'highlights',
+        'sessionZones',
+        'gridlines',
+        'axisLabels',
+        'scaleMode',
+        'invertScale',
+        'paneScales',
+        'autoScale',
+        'timezone',
+        'keyboard',
+        'historyChords',
+        'priceStyle',
+        'priceBaseline',
+        'baselinePrice',
+        'settings',
+        'attribution',
+        'dialogHost',
+        'tradeMarkers',
+        'marks',
+        'indicatorTitles',
+        'indicatorValues',
+        'crosshairOverride',
+    ];
 
     /** Apply a render feature live — mutate the field + invalidate, no engine re-run. */
     applyFeature(key: string, value: unknown): void {
@@ -588,40 +652,69 @@ export class NativeRenderer implements IChartRenderer {
 
     readFeature(key: string): unknown {
         switch (key) {
-            case 'logScale': return this.scene.logScale;
-            case 'currentPriceLine': return this.scene.showPriceLine;
-            case 'priceLabel': return this.scene.showPriceLabel;
-            case 'countdown': return this.scene.showCountdown;
-            case 'upColor': return this.candleUp;
-            case 'downColor': return this.candleDown;
-            case 'glow': return this.glowAmount;
-            case 'animZoom': return this.animZoom.tau;
-            case 'animPan': return this.animPan.tau;
-            case 'animScroll': return this.animScroll.tau;
-            case 'animAutoscale': return this.animAutoscale.tau;
-            case 'animLiveBar': return this.animLiveBar.tau;
-            case 'intro': return this.intro.style;
-            case 'zoomAnchor': return this.zoomAnchorMode;
-            case 'axisDrag': return this.input ? this.input.axisDrag : this.axisDragEnabled;
-            case 'paneResize': return this.input ? this.input.paneResize : this.paneResizeEnabled;
-            case 'candleZOrder': return this.scene.candleZ;
-            case 'candleVisible': return !this.scene.candlesHidden;
-            case 'seriesOrder': return this.scene.indicatorZOrder();
-            case 'highlights': return this.scene.highlights;
-            case 'sessionZones': return this.scene.sessionZones;
-            case 'gridlines': return this.scene.showGrid;
-            case 'axisLabels': return this.scene.showAxisLabels;
-            case 'scaleMode': return this.scene.scaleMode;
-            case 'invertScale': return this.scene.invertScale;
-            case 'paneScales': return this.paneScaleInfos();
+            case 'logScale':
+                return this.scene.logScale;
+            case 'currentPriceLine':
+                return this.scene.showPriceLine;
+            case 'priceLabel':
+                return this.scene.showPriceLabel;
+            case 'countdown':
+                return this.scene.showCountdown;
+            case 'upColor':
+                return this.candleUp;
+            case 'downColor':
+                return this.candleDown;
+            case 'glow':
+                return this.glowAmount;
+            case 'animZoom':
+                return this.animZoom.tau;
+            case 'animPan':
+                return this.animPan.tau;
+            case 'animScroll':
+                return this.animScroll.tau;
+            case 'animAutoscale':
+                return this.animAutoscale.tau;
+            case 'animLiveBar':
+                return this.animLiveBar.tau;
+            case 'intro':
+                return this.intro.style;
+            case 'zoomAnchor':
+                return this.zoomAnchorMode;
+            case 'axisDrag':
+                return this.input ? this.input.axisDrag : this.axisDragEnabled;
+            case 'paneResize':
+                return this.input ? this.input.paneResize : this.paneResizeEnabled;
+            case 'candleZOrder':
+                return this.scene.candleZ;
+            case 'candleVisible':
+                return !this.scene.candlesHidden;
+            case 'seriesOrder':
+                return this.scene.indicatorZOrder();
+            case 'highlights':
+                return this.scene.highlights;
+            case 'sessionZones':
+                return this.scene.sessionZones;
+            case 'gridlines':
+                return this.scene.showGrid;
+            case 'axisLabels':
+                return this.scene.showAxisLabels;
+            case 'scaleMode':
+                return this.scene.scaleMode;
+            case 'invertScale':
+                return this.scene.invertScale;
+            case 'paneScales':
+                return this.paneScaleInfos();
             case 'autoScale': {
                 // Auto when the price pane isn't holding a frozen (manual) window.
                 const price = this.scene.orderedPanes().find((p) => p.kind === 'price');
                 return price ? price.manualScale == null : true;
             }
-            case 'timezone': return this.scene.timezone;
-            case 'priceStyle': return this.scene.priceStyle;
-            case 'priceBaseline': return this.scene.baselineValue;
+            case 'timezone':
+                return this.scene.timezone;
+            case 'priceStyle':
+                return this.scene.priceStyle;
+            case 'priceBaseline':
+                return this.scene.baselineValue;
             case 'baselinePrice': {
                 // READ-ONLY: the RESOLVED baseline reference price the paint splits on —
                 // the explicit `priceBaseline` when set, else the configured level% of the
@@ -630,17 +723,28 @@ export class NativeRenderer implements IChartRenderer {
                 const price = this.scene.panes.get(PRICE_PANE_ID);
                 return price ? this.scene.baselinePriceFor(price.scale) : this.scene.baselineValue;
             }
-            case 'tradeMarkers': return { ...this.scene.tradeMarkers, colors: { ...this.scene.tradeMarkers.colors } };
-            case 'marks': return { visible: this.scene.marks.visible, groups: { ...this.scene.marks.groups } };
-            case 'crosshairOverride': return this.scene.crosshairOverride ? { ...this.scene.crosshairOverride } : null;
-            case 'keyboard': return this.keyboardEnabled;
-            case 'historyChords': return this.historyChordsEnabled;
-            case 'settings': return this.settingsEnabled;
-            case 'indicatorTitles': return this.indicatorTitlesOn;
-            case 'indicatorValues': return this.indicatorValuesOn;
-            case 'attribution': return this.attributionHtml ?? this.attributionEnabled;
-            case 'dialogHost': return this.dialogHost ?? undefined;
-            default: return undefined;
+            case 'tradeMarkers':
+                return { ...this.scene.tradeMarkers, colors: { ...this.scene.tradeMarkers.colors } };
+            case 'marks':
+                return { visible: this.scene.marks.visible, groups: { ...this.scene.marks.groups } };
+            case 'crosshairOverride':
+                return this.scene.crosshairOverride ? { ...this.scene.crosshairOverride } : null;
+            case 'keyboard':
+                return this.keyboardEnabled;
+            case 'historyChords':
+                return this.historyChordsEnabled;
+            case 'settings':
+                return this.settingsEnabled;
+            case 'indicatorTitles':
+                return this.indicatorTitlesOn;
+            case 'indicatorValues':
+                return this.indicatorValuesOn;
+            case 'attribution':
+                return this.attributionHtml ?? this.attributionEnabled;
+            case 'dialogHost':
+                return this.dialogHost ?? undefined;
+            default:
+                return undefined;
         }
     }
 
@@ -703,7 +807,13 @@ export class NativeRenderer implements IChartRenderer {
             const dot = doc.createElement('span');
             Object.assign(dot.style, { width: '7px', height: '7px', borderRadius: '50%', background: this.chromeTheme().textColor, opacity: '0.15' });
             // Staggered phases via negative delays — every dot animates from the first frame.
-            dot.animate([{ opacity: 0.12 }, { opacity: 0.55 }], { duration: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -i * 260 });
+            dot.animate([{ opacity: 0.12 }, { opacity: 0.55 }], {
+                duration: 800,
+                iterations: Infinity,
+                direction: 'alternate',
+                easing: 'ease-in-out',
+                delay: -i * 260,
+            });
             el.appendChild(dot);
         }
         this.wrapper.appendChild(el); // appended last ⇒ above the canvases, still under dialogs
@@ -870,14 +980,20 @@ export class NativeRenderer implements IChartRenderer {
             const rebase = isDarkColor(next.layout.background) ? DARK_THEME : LIGHT_THEME;
             inks = { textColor: rebase.textColor, gridColor: rebase.gridColor, borderColor: rebase.borderColor };
         }
-        this.theme = { ...this.theme, background: next.layout.background, textColor: inks.textColor, gridColor: inks.gridColor, borderColor: inks.borderColor, fontFamily: next.layout.fontFamily };
+        this.theme = {
+            ...this.theme,
+            background: next.layout.background,
+            textColor: inks.textColor,
+            gridColor: inks.gridColor,
+            borderColor: inks.borderColor,
+            fontFamily: next.layout.fontFamily,
+        };
         s.fontSize = next.layout.fontSize;
         // `mergeConfig` runs over the RESOLVED getConfig(), so a live "inherit the theme"
         // sentinel (null) comes back as its concrete value even when the patch never named
         // the field. Writing that back would pin the old theme's color forever; keep the
         // sentinel whenever the merged value is just the resolved echo of it.
-        const keepInherit = (cur: string | null, merged: string, resolved: string): string | null =>
-            cur === null && merged === resolved ? null : merged;
+        const keepInherit = (cur: string | null, merged: string, resolved: string): string | null => (cur === null && merged === resolved ? null : merged);
         // grid
         s.gridVert = { visible: next.grid.vertLines.visible, color: keepInherit(s.gridVert.color, next.grid.vertLines.color, prevTheme.gridColor) };
         s.gridHorz = { visible: next.grid.horzLines.visible, color: keepInherit(s.gridHorz.color, next.grid.horzLines.color, prevTheme.gridColor) };
@@ -958,7 +1074,11 @@ export class NativeRenderer implements IChartRenderer {
             baselineLevel: next.baseline.baselineLevel,
         };
         // session shading
-        s.sessions = { premarketColor: next.sessions.premarketColor, postmarketColor: next.sessions.postmarketColor, extendedColor: next.sessions.extendedColor };
+        s.sessions = {
+            premarketColor: next.sessions.premarketColor,
+            postmarketColor: next.sessions.postmarketColor,
+            extendedColor: next.sessions.extendedColor,
+        };
         // series
         this.setPriceStyle(next.series.style);
         // Re-read the active style's candle override: setPriceStyle no-ops when the style
@@ -1398,7 +1518,15 @@ export class NativeRenderer implements IChartRenderer {
         this.wrapper = document.createElement('div');
         // user-select none: in-chart chrome text (legend, dialogs, axis buttons) is UI,
         // never selectable — the kit's text-entry controls opt back in in their own CSS.
-        Object.assign(this.wrapper.style, { position: 'relative', width: '100%', height: '100%', overflow: 'hidden', cursor: 'crosshair', userSelect: 'none', webkitUserSelect: 'none' });
+        Object.assign(this.wrapper.style, {
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            overflow: 'hidden',
+            cursor: 'crosshair',
+            userSelect: 'none',
+            webkitUserSelect: 'none',
+        });
         // Every DOM overlay below is a descendant, so the chrome tokens land once here.
         applyChromeTokens(this.wrapper, this.chromeTheme());
 
@@ -1451,7 +1579,18 @@ export class NativeRenderer implements IChartRenderer {
         this.extLayers = rendererLayers().map((def) => ({ def, instance: def.create(), canvas: this.createLayerCanvas(), channel: def.id, owner: null }));
         const below = this.extLayers.filter((l) => l.def.placement === 'below-data').map((l) => l.canvas);
         const above = this.extLayers.filter((l) => l.def.placement !== 'below-data').map((l) => l.canvas);
-        this.plot.append(this.backdropCanvas, ...below, this.dataCanvas, this.volumeCanvas, this.vpvrCanvas, ...above, this.chromeCanvas, this.drawingsCanvas, this.cursorCanvas, this.overlayRoot);
+        this.plot.append(
+            this.backdropCanvas,
+            ...below,
+            this.dataCanvas,
+            this.volumeCanvas,
+            this.vpvrCanvas,
+            ...above,
+            this.chromeCanvas,
+            this.drawingsCanvas,
+            this.cursorCanvas,
+            this.overlayRoot,
+        );
         this.layerOrderSig = ''; // recomputed on the first data frame (owned layers follow their indicator's z)
         this.wrapper.appendChild(this.plot);
         this.factoryConfig = this.getConfig();
@@ -1629,7 +1768,7 @@ export class NativeRenderer implements IChartRenderer {
                     kind: p.kind,
                     // A study pane is named after its master indicator ("Move to RSI"), not a
                     // positional "Pane N" (which shifts as panes reorder and means little).
-                    label: p.kind === 'price' ? 'Main chart' : this.paneMasterTitle(p.id) ?? `Pane ${i}`,
+                    label: p.kind === 'price' ? 'Main chart' : (this.paneMasterTitle(p.id) ?? `Pane ${i}`),
                     top: p.bounds.top,
                     height: p.bounds.height,
                 })),
@@ -1826,7 +1965,10 @@ export class NativeRenderer implements IChartRenderer {
         if (this.introRaf != null) cancelAnimationFrame(this.introRaf);
         this.loadingEl?.remove();
         this.loadingEl = null;
-        if (this.countdownUnsub != null) { this.countdownUnsub(); this.countdownUnsub = null; }
+        if (this.countdownUnsub != null) {
+            this.countdownUnsub();
+            this.countdownUnsub = null;
+        }
         this.scheduler?.destroy();
         this.animator?.stop();
         this.input?.detach();
@@ -1878,7 +2020,11 @@ export class NativeRenderer implements IChartRenderer {
 
     // ── price data ──
     setBars(bars: OHLCV[], opts?: { preserveView?: boolean }): void {
-        if (this.introRaf != null) { cancelAnimationFrame(this.introRaf); this.introRaf = null; this.modelAlpha = 1; } // a re-set interrupts a running reveal
+        if (this.introRaf != null) {
+            cancelAnimationFrame(this.introRaf);
+            this.introRaf = null;
+            this.modelAlpha = 1;
+        } // a re-set interrupts a running reveal
         // A series replacement invalidates the forming-bar glide: after an in-place market
         // switch the NEW market's forming bar shares the same bucket open-time, so a stale
         // eased close/high/low would paint a full-height candle (old-market prices on the
@@ -2138,7 +2284,10 @@ export class NativeRenderer implements IChartRenderer {
         let at = this.bars.length;
         while (lo <= hi) {
             const mid = (lo + hi) >> 1;
-            if (this.bars[mid]!.time >= anchor) { at = mid; hi = mid - 1; } else lo = mid + 1;
+            if (this.bars[mid]!.time >= anchor) {
+                at = mid;
+                hi = mid - 1;
+            } else lo = mid + 1;
         }
         if (at >= this.bars.length || this.bars[at]!.time !== anchor) {
             console.warn(`[vela] indicator "${model.id}" anchorTime matches no chart bar — rendering unanchored`);
@@ -2683,9 +2832,7 @@ export class NativeRenderer implements IChartRenderer {
             }
         }
         const bar = onBar ? this.bars[logical] : undefined;
-        const ohlc: CrosshairOHLC | null = bar
-            ? { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume }
-            : null;
+        const ohlc: CrosshairOHLC | null = bar ? { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume } : null;
         this.hoverLogical = onBar ? logical : null;
         const event: CrosshairEvent = { time, price, paneKind: inData && pane ? pane.kind : null, values, ohlc };
         for (const cb of this.crosshairCbs) cb(event);
@@ -2731,7 +2878,12 @@ export class NativeRenderer implements IChartRenderer {
         }
         const marks = glyph.cluster.marks;
         const first = marks[0]!;
-        const event: MarkClickEvent = { id: first.id, ids: marks.map((m) => m.id), time: first.time, ...(glyph.cluster.group !== undefined ? { group: glyph.cluster.group } : {}) };
+        const event: MarkClickEvent = {
+            id: first.id,
+            ids: marks.map((m) => m.id),
+            time: first.time,
+            ...(glyph.cluster.group !== undefined ? { group: glyph.cluster.group } : {}),
+        };
         for (const cb of this.markClickCbs) cb(event);
         if (marks.some((m) => m.content !== undefined)) {
             this.markPopover?.open(glyph.cluster, { x: glyph.x, y: glyph.y, size: glyph.size });
@@ -2910,7 +3062,16 @@ export class NativeRenderer implements IChartRenderer {
     }
 
     /** Thin projection of the panes for the hover-control cluster (top-to-bottom order). */
-    private paneControlViews(): Array<{ id: string; kind: 'price' | 'study'; collapsed: boolean; maximized: boolean; top: number; height: number; index: number; count: number }> {
+    private paneControlViews(): Array<{
+        id: string;
+        kind: 'price' | 'study';
+        collapsed: boolean;
+        maximized: boolean;
+        top: number;
+        height: number;
+        index: number;
+        count: number;
+    }> {
         const ordered = this.scene.orderedPanes();
         return ordered.map((p, i) => ({
             id: p.id,
@@ -3018,7 +3179,10 @@ export class NativeRenderer implements IChartRenderer {
         if (enabled) {
             this.dataCanvas.tabIndex = 0;
             this.dataCanvas.setAttribute('role', 'application');
-            this.dataCanvas.setAttribute('aria-label', 'Interactive price chart. Use Left/Right arrows to move between bars, Shift+Arrow to pan, plus/minus to zoom, Home/End to jump, 0 to reset.');
+            this.dataCanvas.setAttribute(
+                'aria-label',
+                'Interactive price chart. Use Left/Right arrows to move between bars, Shift+Arrow to pan, plus/minus to zoom, Home/End to jump, 0 to reset.',
+            );
             if (!this.liveRegion && this.wrapper) {
                 this.liveRegion = document.createElement('div');
                 this.liveRegion.setAttribute('aria-live', 'polite');
@@ -3202,7 +3366,10 @@ export class NativeRenderer implements IChartRenderer {
         if (n > 0) {
             const pricePane = this.dataWindowPricePane();
             for (const model of this.scene.indicators.values()) {
-                values.set(model.id, this.readoutRowsFor(model, idx, pricePane, 'legend').map((r) => ({ value: r.value, color: r.color })));
+                values.set(
+                    model.id,
+                    this.readoutRowsFor(model, idx, pricePane, 'legend').map((r) => ({ value: r.value, color: r.color })),
+                );
             }
         }
         this.inputsUI.setPlotValues(values);
@@ -3350,8 +3517,10 @@ export class NativeRenderer implements IChartRenderer {
         // values immediately so every reader (data window, inspect, crosshair) sees real data.
         const li = this.bars.length - 1;
         const liveActual = li >= 0 ? this.bars[li] : undefined;
-        const easeLive = !!liveActual && this.liveEaseTime === liveActual.time
-            && (liveActual.high !== this.liveEaseHigh || liveActual.low !== this.liveEaseLow || liveActual.close !== this.liveEaseClose);
+        const easeLive =
+            !!liveActual &&
+            this.liveEaseTime === liveActual.time &&
+            (liveActual.high !== this.liveEaseHigh || liveActual.low !== this.liveEaseLow || liveActual.close !== this.liveEaseClose);
         if (easeLive && liveActual) this.bars[li] = { ...liveActual, high: this.liveEaseHigh, low: this.liveEaseLow, close: this.liveEaseClose };
 
         // Interleave layers: each indicator's Pine drawings at that indicator's z slot, plus
@@ -3381,9 +3550,7 @@ export class NativeRenderer implements IChartRenderer {
             },
             (y) => this.paneNodeAtY(y)?.id ?? null,
             (from, to) => this.barsInTimeRange(from, to),
-            this.userDrawings?.seriesGateway
-                ? (tf, from, to) => this.userDrawings!.seriesGateway!.seriesInRange(tf, from, to)
-                : undefined,
+            this.userDrawings?.seriesGateway ? (tf, from, to) => this.userDrawings!.seriesGateway!.seriesInRange(tf, from, to) : undefined,
         );
     }
 
@@ -3547,17 +3714,26 @@ export class NativeRenderer implements IChartRenderer {
             // the pane — unless layer content still paints at bar prices there (see below), or
             // nothing else on the pane can be measured: the bars then keep the scale, so the
             // axis stays on the price range while hidden instead of the {0,1} placeholder.
-            const includeCandles = pane.kind === 'price'
-                && (!this.scene.candlesHidden || this.priceLayersAnchoredToBars(masterModels) || !this.paneHasMeasurableContent(masterModels, dr));
+            const includeCandles =
+                pane.kind === 'price' &&
+                (!this.scene.candlesHidden || this.priceLayersAnchoredToBars(masterModels) || !this.paneHasMeasurableContent(masterModels, dr));
             // Each pane logs (or not) on its OWN flag — the price pane from the scene setting,
             // study panes from their own — so a study going log never touches the price pane.
-            pane.scaleTarget = computePaneScale(masterModels, this.bars, includeCandles, i0, i1, dr, paneLogScale(this.scene, pane), (id) => this.scene.offsetOf(id), margins);
+            pane.scaleTarget = computePaneScale(
+                masterModels,
+                this.bars,
+                includeCandles,
+                i0,
+                i1,
+                dr,
+                paneLogScale(this.scene, pane),
+                (id) => this.scene.offsetOf(id),
+                margins,
+            );
             // Percent baseline for THIS pane (the first visible value it measures change from):
             // the first visible bar close on the price pane, else the master series' first
             // visible value. 0 ⇒ no reference yet, so the axis falls back to absolute.
-            pane.percentBaseline = pane.kind === 'price'
-                ? (this.bars[i0]?.close ?? 0)
-                : this.firstVisibleValue(masterModels, i0);
+            pane.percentBaseline = pane.kind === 'price' ? (this.bars[i0]?.close ?? 0) : this.firstVisibleValue(masterModels, i0);
             // The volume layer is a bespoke renderer layer with no model series, so on its own
             // pane the master scale would be the empty {0,1} placeholder (axis reads "0.50").
             // Drive it from the visible volume instead, matching the columns' bottom-anchored
@@ -3777,7 +3953,7 @@ export class NativeRenderer implements IChartRenderer {
                 const owner = this.layerOwner(l);
                 return {
                     id: l.channel,
-                    placement: l.def.placement === 'below-data' ? 'below-data' as const : 'above-data' as const,
+                    placement: l.def.placement === 'below-data' ? ('below-data' as const) : ('above-data' as const),
                     ownerZ: owner ? this.scene.zOf(owner.id) : null,
                 };
             }),
@@ -3800,7 +3976,11 @@ export class NativeRenderer implements IChartRenderer {
     private syncLayerCanvasOrder(): void {
         if (this.extLayers.length === 0 || !this.plot) return;
         const { below, above } = this.orderedLayerCanvases();
-        const sig = [...below.map((c) => this.extLayers.find((l) => l.canvas === c)!.channel), '|', ...above.map((c) => this.extLayers.find((l) => l.canvas === c)!.channel)].join(',');
+        const sig = [
+            ...below.map((c) => this.extLayers.find((l) => l.canvas === c)!.channel),
+            '|',
+            ...above.map((c) => this.extLayers.find((l) => l.canvas === c)!.channel),
+        ].join(',');
         if (sig === this.layerOrderSig) return;
         this.layerOrderSig = sig;
         for (const c of below) this.plot.insertBefore(c, this.dataCanvas);
@@ -3823,9 +4003,7 @@ export class NativeRenderer implements IChartRenderer {
      *  (see the call site). Any real master series takes over the scale as usual. */
     private layerNativesOwnPane(pane: PaneNode, masterModels: IndicatorModel[]): boolean {
         if (pane.kind === 'price' || masterModels.length === 0) return false;
-        return masterModels.every(
-            (m) => m.series.length === 0 && !!m.native && this.extLayers.some((l) => l.def.id === m.native!.type),
-        );
+        return masterModels.every((m) => m.series.length === 0 && !!m.native && this.extLayers.some((l) => l.def.id === m.native!.type));
     }
 
     /**
@@ -3911,9 +4089,7 @@ export class NativeRenderer implements IChartRenderer {
      *  stay put and only its `log` tag flips, so the same range re-renders in the new
      *  space instead of snapping back to autoscale. */
     private setPaneLog(paneId: string, log: boolean): void {
-        const pane = paneId === PRICE_PANE_ID
-            ? this.scene.orderedPanes().find((p) => p.kind === 'price')
-            : this.scene.panes.get(paneId);
+        const pane = paneId === PRICE_PANE_ID ? this.scene.orderedPanes().find((p) => p.kind === 'price') : this.scene.panes.get(paneId);
         if (paneId === PRICE_PANE_ID) this.scene.logScale = log;
         else {
             if (!pane) return;
@@ -3996,8 +4172,11 @@ export class NativeRenderer implements IChartRenderer {
         if (maxPane) {
             let top = 0;
             for (const pane of panes) {
-                if (pane === maxPane) { pane.bounds = { top: 0, height: dataHeight }; }
-                else { pane.bounds = { top: dataHeight, height: 0 }; }
+                if (pane === maxPane) {
+                    pane.bounds = { top: 0, height: dataHeight };
+                } else {
+                    pane.bounds = { top: dataHeight, height: 0 };
+                }
                 top += pane.bounds.height;
             }
             this.inputsUI?.reposition();
@@ -4036,9 +4215,7 @@ export class NativeRenderer implements IChartRenderer {
         const maxPane = this.maximizedPaneId ? this.scene.panes.get(this.maximizedPaneId) : null;
         const visible = maxPane ? [maxPane] : this.scene.orderedPanes().filter((p) => !p.collapsed);
         // Bottom (in data-area coords) of the lowest open pane; falls back to the full data area.
-        const paneBottom = visible.length
-            ? Math.max(...visible.map((p) => p.bounds.top + p.bounds.height))
-            : dataHeight;
+        const paneBottom = visible.length ? Math.max(...visible.map((p) => p.bounds.top + p.bounds.height)) : dataHeight;
         // Extra collapsed strips below that pane push the button up by exactly their height.
         this.scrollBtnBottomPx = SCROLL_BTN_BOTTOM + Math.max(0, dataHeight - paneBottom);
         // Publish the same inset as `--vela-bottom-gutter` (time axis + collapsed strips
@@ -4132,9 +4309,7 @@ export class NativeRenderer implements IChartRenderer {
         const maxPane = this.maximizedPaneId ? this.scene.panes.get(this.maximizedPaneId) : null;
         const visible = maxPane ? [maxPane] : this.scene.orderedPanes().filter((p) => !p.collapsed);
         // Bottom (in data-area coords) of the lowest open pane; falls back to the full data area.
-        const paneBottom = dataHeight > 0 && visible.length
-            ? Math.max(...visible.map((p) => p.bounds.top + p.bounds.height))
-            : dataHeight;
+        const paneBottom = dataHeight > 0 && visible.length ? Math.max(...visible.map((p) => p.bounds.top + p.bounds.height)) : dataHeight;
         Object.assign(this.attributionEl.style, {
             left: `${(this.toolbarGutter || 0) + 12}px`,
             bottom: `${TIME_AXIS_H + 10 + Math.max(0, dataHeight - paneBottom)}px`,

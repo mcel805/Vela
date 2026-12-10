@@ -4,9 +4,18 @@ import type { IndicatorModel } from '../src/core/model/indicator';
 
 function model(id: string, paneId: string, ownScale = false): IndicatorModel {
     return {
-        id, title: id, overlay: false, paneHint: 'new', paneId, ownScale,
+        id,
+        title: id,
+        overlay: false,
+        paneHint: 'new',
+        paneId,
+        ownScale,
         series: [{ id: `${id}:l`, title: id, paneId, kind: 'line', points: [], style: { color: '#fff', width: 1, lineStyle: 'solid' } }],
-        fills: [], backgrounds: [], priceLines: [], inputs: [], inputValues: {},
+        fills: [],
+        backgrounds: [],
+        priceLines: [],
+        inputs: [],
+        inputValues: {},
     };
 }
 

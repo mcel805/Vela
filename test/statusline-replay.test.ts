@@ -54,13 +54,23 @@ it('keeps the OHLC nodes stable as the cursor moves within a candle and refreshe
     line.onChart({
         on: () => () => {},
         replay: { state: { active: false } },
-        renderer: { onCrosshairMove: (callback: typeof move) => { move = callback; return () => {}; } },
+        renderer: {
+            onCrosshairMove: (callback: typeof move) => {
+                move = callback;
+                return () => {};
+            },
+        },
     } as unknown as Parameters<Statusline['onChart']>[0]);
     const readout = line.el.querySelector('.vela-sl-ohlc')!;
     const bar = { time: 1700000000000, open: 100, high: 102, low: 99, close: 101 };
-    const hover = (ohlc: CrosshairEvent['ohlc'], price = 101) => move!({
-        time: ohlc?.time ?? null, paneKind: 'price', price, values: new Map(), ohlc,
-    });
+    const hover = (ohlc: CrosshairEvent['ohlc'], price = 101) =>
+        move!({
+            time: ohlc?.time ?? null,
+            paneKind: 'price',
+            price,
+            values: new Map(),
+            ohlc,
+        });
     hover(bar);
     const cell = readout.firstChild;
     expect(cell).not.toBeNull();

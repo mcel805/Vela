@@ -88,7 +88,7 @@ export class Vela {
         const RendererClass = options.renderer ?? NativeRenderer;
         if (typeof RendererClass !== 'function') {
             throw new Error(
-                "[vela] options.renderer must be a renderer class, e.g. import { LwcRenderer } from " +
+                '[vela] options.renderer must be a renderer class, e.g. import { LwcRenderer } from ' +
                     "'vela/renderers/lwc'. The 'lwc'/'native' string options were removed.",
             );
         }

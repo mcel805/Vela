@@ -22,7 +22,7 @@ These boundaries are enforced by lint, not by discipline. An **import access-con
 - a custom renderer's charting dependency belongs in **its own renderer folder** (never in core);
 - the renderer must **never** import a scripting toolchain either.
 
-The ACL uses **named exception buckets** — explicit, labeled allowances rather than blanket exemptions. Adding a backend means *deliberately extending the ACL* with a new named bucket, which makes every cross-boundary dependency a conscious, reviewable decision. A stray import that violates the boundary fails lint.
+The ACL uses **named exception buckets** — explicit, labeled allowances rather than blanket exemptions. Adding a backend means _deliberately extending the ACL_ with a new named bucket, which makes every cross-boundary dependency a conscious, reviewable decision. A stray import that violates the boundary fails lint.
 
 ## The data layer is provider-agnostic
 
@@ -48,7 +48,7 @@ The core trusts declared capabilities. It does not feature-sniff a backend; it r
 
 This trust makes capability declarations an invariant of the contract. A backend that declares a capability it does not actually have produces **silently wrong output**, because the core takes the flag at face value. Declaring honestly is part of implementing a port — not a nicety.
 
-This honesty matters precisely because the core *acts* on the flags. Concretely, the core takes the **live streaming path** only when all three of these hold: the chart is live, **and** the script is not viewport-dependent, **and** the engine declares the streaming capability. Fail any one and the core falls back to a static re-run — which is exactly what an engine that declares no streaming capability always gets. See [data-flow.md](data-flow.md) for the full trace of that decision.
+This honesty matters precisely because the core _acts_ on the flags. Concretely, the core takes the **live streaming path** only when all three of these hold: the chart is live, **and** the script is not viewport-dependent, **and** the engine declares the streaming capability. Fail any one and the core falls back to a static re-run — which is exactly what an engine that declares no streaming capability always gets. See [data-flow.md](data-flow.md) for the full trace of that decision.
 
 ## Optional members degrade to defined fallbacks
 
@@ -72,4 +72,4 @@ A few rules keep the canonical data trustworthy:
 
 The engine emits an **unrouted** model — it describes the indicator's output without deciding where it lives. **Pane routing and id stamping are core responsibilities.** The core decides overlay vs study placement, stamps the pane id, and assigns **content-addressed, stable** element ids (derived from script identity, not a transpile counter) so that live ticks patch the exact existing element in place.
 
-These invariants are what let three layers evolve independently while the chart stays coherent. Every one of them is something the core *relies on* — which is why several are enforced by lint rather than left to convention.
+These invariants are what let three layers evolve independently while the chart stays coherent. Every one of them is something the core _relies on_ — which is why several are enforced by lint rather than left to convention.

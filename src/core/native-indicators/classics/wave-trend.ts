@@ -35,9 +35,7 @@ const waveTrendSpec: ClassicIndicatorSpec = {
         const ap = sourceValues(bars, 'HLC3');
         const esa = ema(ap, channelLength);
         const deviation = ema(map(sub(ap, esa), Math.abs), channelLength);
-        const ci = zip(sub(ap, esa), deviation, (delta, meanDeviation) =>
-            meanDeviation > 0 ? delta / (0.015 * meanDeviation) : Number.NaN,
-        );
+        const ci = zip(sub(ap, esa), deviation, (delta, meanDeviation) => (meanDeviation > 0 ? delta / (0.015 * meanDeviation) : Number.NaN));
         const wt1 = ema(ci, averageLength);
         const wt2 = sma(wt1, 4);
         const difference = sub(wt1, wt2);

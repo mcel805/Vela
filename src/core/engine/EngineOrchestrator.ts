@@ -2883,7 +2883,9 @@ function valuesOnSchema(schema: InputSchema[], previous: Record<string, InputVal
 function blankedModel(model: IndicatorModel): IndicatorModel {
     return {
         ...model,
-        series: model.series.map((s) => (s.kind === 'candle' || s.kind === 'bar' ? { ...s, bars: [] } : s.kind === 'markers' ? { ...s, markers: [] } : { ...s, points: [] })),
+        series: model.series.map((s) =>
+            s.kind === 'candle' || s.kind === 'bar' ? { ...s, bars: [] } : s.kind === 'markers' ? { ...s, markers: [] } : { ...s, points: [] },
+        ),
         fills: [],
         backgrounds: [],
         priceLines: [],

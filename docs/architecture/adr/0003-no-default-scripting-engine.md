@@ -1,10 +1,10 @@
 # 0003 — No default scripting engine
 
-**Status:** Accepted — **strengthened**: no engine ships in the package at all (see *Decision*).
+**Status:** Accepted — **strengthened**: no engine ships in the package at all (see _Decision_).
 
 ## Context
 
-Vela™ can run indicator scripts, but "run a script" is not one thing — different languages need different engines, and engines are heavy, opinionated pieces (parsers, runtimes, worker transports). Bundling one engine as an always-on default would push that weight onto every chart, including charts that only ever show candles, and would quietly privilege one scripting language as *the* language.
+Vela™ can run indicator scripts, but "run a script" is not one thing — different languages need different engines, and engines are heavy, opinionated pieces (parsers, runtimes, worker transports). Bundling one engine as an always-on default would push that weight onto every chart, including charts that only ever show candles, and would quietly privilege one scripting language as _the_ language.
 
 We wanted the engine layer to be exactly as present as the application asks for, and we wanted failure modes to be loud rather than surprising.
 

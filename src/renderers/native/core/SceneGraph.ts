@@ -437,7 +437,19 @@ export class SceneGraph {
             existing.kind = kind;
             return existing;
         }
-        const pane: PaneNode = { id, kind, order, heightWeight, bounds: { top: 0, height: 0 }, scale: { min: 0, max: 1 }, scaleTarget: { min: 0, max: 1 }, initialized: false, manualScale: null, collapsed: false, percentBaseline: 0 };
+        const pane: PaneNode = {
+            id,
+            kind,
+            order,
+            heightWeight,
+            bounds: { top: 0, height: 0 },
+            scale: { min: 0, max: 1 },
+            scaleTarget: { min: 0, max: 1 },
+            initialized: false,
+            manualScale: null,
+            collapsed: false,
+            percentBaseline: 0,
+        };
         this.panes.set(id, pane);
         return pane;
     }

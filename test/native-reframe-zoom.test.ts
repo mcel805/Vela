@@ -12,8 +12,7 @@ import type { OHLCV } from '../src/core/model/ohlcv';
 const T0 = 1_700_000_000_000;
 const STEP = 60_000;
 
-const mkBars = (n: number): OHLCV[] =>
-    Array.from({ length: n }, (_, i) => ({ time: T0 + i * STEP, open: 1, high: 2, low: 0.5, close: 1.5, volume: 1 }));
+const mkBars = (n: number): OHLCV[] => Array.from({ length: n }, (_, i) => ({ time: T0 + i * STEP, open: 1, high: 2, low: 0.5, close: 1.5, volume: 1 }));
 
 const WIDTH = 800;
 
@@ -25,7 +24,12 @@ function makeRenderer() {
     if (!anyR.scheduler) anyR.scheduler = { invalidate: () => {} };
     if (!anyR.animator) anyR.animator = { active: false, start: () => {}, stop: () => {} };
     anyR.introPlayed = true;
-    return { r, bars: () => anyR.scene.bars as OHLCV[], viewport: () => anyR.coords.getViewport(), setViewport: (barSpacing: number, rightOffset: number) => anyR.coords.setViewport({ barSpacing, rightOffset }) };
+    return {
+        r,
+        bars: () => anyR.scene.bars as OHLCV[],
+        viewport: () => anyR.coords.getViewport(),
+        setViewport: (barSpacing: number, rightOffset: number) => anyR.coords.setViewport({ barSpacing, rightOffset }),
+    };
 }
 
 describe('framing across series replacements', () => {
