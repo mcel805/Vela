@@ -332,7 +332,7 @@ export class WebGL2Backend implements IRenderBackend {
         gl.enable(gl.BLEND);
         gl.enable(gl.SCISSOR_TEST);
 
-        const barColorMap = mergeBarColors(scene.indicators);
+        const barColorMap = scene.barColors();
         const panes = scene.orderedPanes();
         const liveSlices = new Set<HTMLCanvasElement>();
         for (const pane of panes) {
@@ -1159,22 +1159,4 @@ function fadeAlpha(c: RGBA, t: number): RGBA {
 function findPoints(model: IndicatorModel, seriesId: string): LineLikeSeries['points'] | null {
     const s = model.series.find((x) => x.id === seriesId);
     return s && isLineLikeSeries(s) ? s.points : null;
-}
-
-const EMPTY_BARCOLORS: ReadonlyMap<number, string> = new Map();
-
-function mergeBarColors(indicators: Map<string, IndicatorModel>): ReadonlyMap<number, string> {
-    let any = false;
-    for (const m of indicators.values()) {
-        if (m.barColors && m.barColors.length > 0) {
-            any = true;
-            break;
-        }
-    }
-    if (!any) return EMPTY_BARCOLORS;
-    const map = new Map<number, string>();
-    for (const m of indicators.values()) {
-        if (m.barColors) for (const bc of m.barColors) map.set(bc.time, bc.color);
-    }
-    return map;
 }

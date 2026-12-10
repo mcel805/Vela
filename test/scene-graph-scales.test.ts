@@ -10,6 +10,20 @@ function model(id: string, paneId: string, ownScale = false): IndicatorModel {
     };
 }
 
+it('reuses candle colors until contributing indicators change', () => {
+    const scene = new SceneGraph();
+    scene.setIndicator({ ...model('first', 'price'), barColors: [{ time: 1, color: 'red' }] });
+    scene.setIndicator({ ...model('overlap', 'price'), barColors: [{ time: 1, color: 'blue' }] });
+    const colors = scene.barColors();
+    expect(colors.get(1)).toBe('blue');
+    scene.setIndicator(model('other', 'price'));
+    expect(scene.barColors()).toBe(colors);
+    scene.deleteIndicator('overlap');
+    expect(scene.barColors().get(1)).toBe('red');
+    scene.setIndicator(model('first', 'price'));
+    expect(scene.barColors().size).toBe(0);
+});
+
 describe('SceneGraph — per-indicator scale slots', () => {
     it('scaleFor returns the pane scale for a shared indicator and a private scale for a merged one', () => {
         const scene = new SceneGraph();

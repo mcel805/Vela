@@ -55,7 +55,7 @@ export class Canvas2dBackend implements IRenderBackend {
         const i1 = Math.min(n - 1, Math.ceil(vr.to));
         if (i1 < i0) return;
 
-        const barColorMap = mergeBarColors(scene.indicators);
+        const barColorMap = scene.barColors();
         const panes = scene.orderedPanes();
 
         // Session highlights + the grid paint on the renderer's BACKDROP canvas, below
@@ -821,24 +821,5 @@ function setDash(ctx: CanvasRenderingContext2D, style: LineStyle): void {
 function findPoints(model: IndicatorModel, seriesId: string): LineLikeSeries['points'] | null {
     const s = model.series.find((x) => x.id === seriesId);
     return s && isLineLikeSeries(s) ? s.points : null;
-}
-
-const EMPTY_BARCOLORS: ReadonlyMap<number, string> = new Map();
-
-function mergeBarColors(indicators: Map<string, IndicatorModel>): ReadonlyMap<number, string> {
-    // Common case (no barcolor() anywhere) → shared empty map, no per-frame alloc.
-    let any = false;
-    for (const m of indicators.values()) {
-        if (m.barColors && m.barColors.length > 0) {
-            any = true;
-            break;
-        }
-    }
-    if (!any) return EMPTY_BARCOLORS;
-    const map = new Map<number, string>();
-    for (const m of indicators.values()) {
-        if (m.barColors) for (const bc of m.barColors) map.set(bc.time, bc.color);
-    }
-    return map;
 }
 

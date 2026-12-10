@@ -25,10 +25,23 @@ function makeRenderer() {
     if (!anyR.scheduler) anyR.scheduler = { invalidate: () => {} };
     if (!anyR.animator) anyR.animator = { active: false, start: () => {}, stop: () => {} };
     anyR.introPlayed = true;
-    return { r, viewport: () => anyR.coords.getViewport(), setViewport: (barSpacing: number, rightOffset: number) => anyR.coords.setViewport({ barSpacing, rightOffset }) };
+    return { r, bars: () => anyR.scene.bars as OHLCV[], viewport: () => anyR.coords.getViewport(), setViewport: (barSpacing: number, rightOffset: number) => anyR.coords.setViewport({ barSpacing, rightOffset }) };
 }
 
 describe('framing across series replacements', () => {
+    it('owns ordered input and still sorts and deduplicates unordered snapshots', () => {
+        const { r, bars: renderedBars } = makeRenderer();
+        const bars = mkBars(4);
+        r.setBars(bars);
+        r.updateBar({ ...bars[3]!, close: 1.75 });
+        expect(bars[3]!.close).toBe(1.5);
+        expect(renderedBars()[3]!.close).toBe(1.75);
+
+        const revised = { ...bars[0]!, close: 1.25 };
+        r.setBars([bars[2]!, bars[0]!, bars[1]!, revised]);
+        expect(renderedBars()).toEqual([revised, bars[1], bars[2]]);
+    });
+
     it('the FIRST series fits the content — there is no zoom to keep yet', () => {
         const { r, viewport } = makeRenderer();
         r.setBars(mkBars(500));

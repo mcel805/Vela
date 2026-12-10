@@ -10,6 +10,11 @@ All notable changes to Vela, newest first.
   stretching the automatic price scale by setting `drawingAutoscale: false` on their
   model. Drawings retain their price coordinates and appear when the view reaches them.
 
+### Changed
+
+- **Faster chart redraws and hover readouts.** The chart reuses candle colors across
+  redraws and refreshes the status line and indicator legend when their displayed data changes.
+
 ## [0.8.0]
 
 ### Added

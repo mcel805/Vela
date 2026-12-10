@@ -154,6 +154,11 @@ interface BarLike {
     close: number;
 }
 
+function sameReadout(a: BarLike | null, b: BarLike | null): boolean {
+    return a === b || (a !== null && b !== null
+        && a.open === b.open && a.high === b.high && a.low === b.low && a.close === b.close);
+}
+
 function baseOfTicker(ticker: string): string {
     return ticker.replace(/[-_/]?(USDT|USDC|USD1|USDS|BUSD|USD|EUR|PERP)$/i, '') || ticker;
 }
@@ -599,8 +604,9 @@ export class Statusline {
         this.hoverBar = null;
         this.unsubs.push(
             chart.on('bar', (b: OHLCV) => {
+                const previous = this.lastBar;
                 this.lastBar = b;
-                if (!this.hoverBar) this.render();
+                if (!this.hoverBar) this.refreshReadout(previous, b);
             }),
             // A replay cut or restore replaces the newest bar without a `bar` event.
             chart.on('replay:start', () => {
@@ -614,8 +620,9 @@ export class Statusline {
                 this.render();
             }),
             chart.renderer.onCrosshairMove((e) => {
+                const previous = this.hoverBar ?? this.lastBar;
                 this.hoverBar = e.ohlc;
-                this.render();
+                this.refreshReadout(previous, this.hoverBar ?? this.lastBar);
             }),
         );
         this.setReplaying(chart.replay.state.active);
@@ -639,6 +646,14 @@ export class Statusline {
     private detach(): void {
         for (const u of this.unsubs) u();
         this.unsubs = [];
+    }
+
+    private refreshReadout(previous: BarLike | null, next: BarLike | null): void {
+        if (!sameReadout(previous, next)) {
+            this.render();
+        } else if (this.menuHooks) {
+            this.setChartHidden(!this.menuHooks.chartVisible());
+        }
     }
 
     private render(): void {

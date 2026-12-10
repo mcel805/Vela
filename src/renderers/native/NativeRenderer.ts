@@ -325,6 +325,7 @@ export class NativeRenderer implements IChartRenderer {
 
     // ── data window (crosshair OHLC + per-series readout, pulled by host panels) ──
     private hoverLogical: number | null = null; // bar under the crosshair; null when off a bar
+    private legendLogical: number | undefined;
 
     // ── settings dialog (rich, serializable config — item 15) ──
     private settingsDialog: SettingsDialog | null = null;
@@ -2148,7 +2149,7 @@ export class NativeRenderer implements IChartRenderer {
     }
 
     mountIndicator(model: IndicatorModel): IndicatorRenderHandle {
-        this.scene.indicators.set(model.id, model);
+        this.scene.setIndicator(model);
         this.refreshAnchorOffset(model);
         // Default z = mount order (later ⇒ in front) — except a native that paints through
         // an SDK layer: its canvas stacks ABOVE the data canvas by default, so its key must
@@ -2205,7 +2206,7 @@ export class NativeRenderer implements IChartRenderer {
             this.vpvrHidden = false;
             this.scene.vpvrLayer = null;
         }
-        this.scene.indicators.delete(handle.id);
+        this.scene.deleteIndicator(handle.id);
         this.dropInstanceLayer(handle.id);
         this.scene.forgetIndicatorZ(handle.id);
         this.scene.forgetAnchorOffset(handle.id);
@@ -2262,7 +2263,7 @@ export class NativeRenderer implements IChartRenderer {
             return;
         }
         if (!visible) {
-            this.scene.indicators.delete(handle.id); // keep the z key (forgetIndicatorZ NOT called) so show preserves order
+            this.scene.deleteIndicator(handle.id); // keep the z key (forgetIndicatorZ NOT called) so show preserves order
         }
         this.inputsUI.setVisible(handle.id, visible);
         this.scheduler.invalidate(InvalidateLevel.Full);
@@ -3195,9 +3196,10 @@ export class NativeRenderer implements IChartRenderer {
     private updateLegendValues(): void {
         if (!this.inputsUI) return;
         const n = this.bars.length;
+        const idx = this.hoverLogical ?? n - 1;
+        this.legendLogical = idx;
         const values = new Map<string, LegendPlotValue[]>();
         if (n > 0) {
-            const idx = this.hoverLogical != null ? this.hoverLogical : n - 1;
             const pricePane = this.dataWindowPricePane();
             for (const model of this.scene.indicators.values()) {
                 values.set(model.id, this.readoutRowsFor(model, idx, pricePane, 'legend').map((r) => ({ value: r.value, color: r.color })));
@@ -3232,9 +3234,11 @@ export class NativeRenderer implements IChartRenderer {
         // Hover-testing SDK layers (repaintOnCursor) follow pointer moves too — each owns
         // one transparent canvas, so this stays as cheap as the crosshair tier itself.
         if (!repaintsData(level) && this.paintedData) this.repaintCursorLayers();
-        // Legend values follow the same tiers (hover moves the read bar, data changes the
-        // value); the push diffs per row, so an unchanged frame touches no DOM.
-        this.updateLegendValues();
+        // On cursor-only and chrome frames, the legend readout changes only when
+        // the inspected bar changes. Data frames may update values at the same index.
+        if (repaintsData(level) || this.legendLogical !== (this.hoverLogical ?? this.bars.length - 1)) {
+            this.updateLegendValues();
+        }
     }
 
     /** Repaint the SDK layers that opted into cursor tracking (their own canvas only). */
@@ -4348,6 +4352,10 @@ function formatVolume(v: number): string {
 
 /** Sort ascending + dedupe by time (last write wins). */
 function normalizeBars(bars: OHLCV[]): OHLCV[] {
+    let i = 1;
+    while (i < bars.length && bars[i]!.time > bars[i - 1]!.time) i += 1;
+    if (i >= bars.length) return bars.slice();
+
     const sorted = [...bars].sort((a, b) => a.time - b.time);
     const out: OHLCV[] = [];
     for (const bar of sorted) {

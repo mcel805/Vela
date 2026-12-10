@@ -132,6 +132,7 @@ export interface IndicatorScale {
 export class SceneGraph {
     readonly panes = new Map<string, PaneNode>();
     readonly indicators = new Map<string, IndicatorModel>();
+    private barColorsCache: ReadonlyMap<number, string> | null = null;
     bars: OHLCV[] = [];
     /** Volume-layer config pushed by the volume native indicator (null ⇒ layer off). Ephemeral. */
     volumeLayer: VolumeLayerData | null = null;
@@ -237,6 +238,28 @@ export class SceneGraph {
      *  column). Populated per frame for models flagged `ownScale`; absent ⇒ the model
      *  shares its pane's master scale. */
     readonly indicatorScales = new Map<string, IndicatorScale>();
+    /** Both geometry backends share the timestamp lookup for the current indicator models. */
+    barColors(): ReadonlyMap<number, string> {
+        if (!this.barColorsCache) {
+            const colors = new Map<number, string>();
+            for (const model of this.indicators.values()) {
+                if (model.barColors) for (const bar of model.barColors) colors.set(bar.time, bar.color);
+            }
+            this.barColorsCache = colors;
+        }
+        return this.barColorsCache;
+    }
+
+    setIndicator(model: IndicatorModel): void {
+        if (model.barColors?.length || this.indicators.get(model.id)?.barColors?.length) this.barColorsCache = null;
+        this.indicators.set(model.id, model);
+    }
+
+    deleteIndicator(id: string): void {
+        if (this.indicators.get(id)?.barColors?.length) this.barColorsCache = null;
+        this.indicators.delete(id);
+    }
+
     /** Cached sort of `panes` by order; invalidated on add/remove/reorder. */
     private orderedCache: PaneNode[] | null = null;
 
